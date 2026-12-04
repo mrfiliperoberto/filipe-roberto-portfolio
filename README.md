@@ -47,7 +47,7 @@ The site is served from the `/filipe-roberto-portfolio` subpath on GitHub Pages,
 
 ## Roadmap
 
-- [ ] GitHub Pages deploy
+- [x] GitHub Pages deploy
 - [ ] Design tokens
 - [ ] Navigation & intro
 - [ ] Hero
