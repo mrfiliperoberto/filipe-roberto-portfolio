@@ -1,5 +1,6 @@
 ---
 import { withBase } from '../lib/paths';
+import HeroCards from './HeroCards.astro';
 ---
 
 <section id="hero" class="surface-ink section hero" aria-labelledby="hero-title">
@@ -24,17 +25,35 @@ import { withBase } from '../lib/paths';
       </a>
     </div>
   </div>
+
+  <HeroCards />
 </section>
 
 <style>
   /* The hero fills the first screen; its content sits in the middle. */
   .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: clip; /* cards near the edges never cause sideways scrolling */
     display: grid;
     place-items: center;
     min-block-size: 100svh;
   }
 
+  /*
+   * Phones: room for a band of cards under the nav and another at the bottom
+   * (see HeroCards), so they never cover the text. Short screens grow taller.
+   */
+  @media (max-width: 47.99rem) {
+    .hero {
+      padding-block: 12.5rem 9.5rem;
+    }
+  }
+
+  /* Text stays above the floating cards. */
   .hero-content {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;

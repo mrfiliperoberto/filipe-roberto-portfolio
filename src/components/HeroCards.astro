@@ -1,0 +1,210 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+
+import formacaoTaticaLogo from '../assets/images/hero/formacao-tatica-logo.png';
+import lipediosLogo from '../assets/images/hero/lipedios-logo.png';
+import vitaLogo from '../assets/images/hero/vita-logo.png';
+import vitaFrasco from '../assets/images/hero/vita-frasco.png';
+import vitaBisnaga from '../assets/images/hero/vita-bisnaga.png';
+import copaVerdeAzul from '../assets/images/hero/copa-verde-azul.png';
+import ilustracaoAmarela from '../assets/images/hero/ilustracao-amarela.jpg';
+import thumbMourinho from '../assets/images/hero/thumb-mourinho.png';
+
+/**
+ * Where a card sits at one breakpoint: centre (x, y) as a % of the hero, or any CSS length
+ * for y (phones pin cards to bands under the nav and above the bottom edge), width, rotation.
+ */
+interface Spot {
+  x: number;
+  y: number | string;
+  w: string;
+  r: number;
+}
+
+interface Card {
+  src: ImageMetadata;
+  alt: string;
+  /** 1 = far, 3 = near: sets stacking, shadow offset and (later) parallax speed. */
+  depth: 1 | 2 | 3;
+  /** Phones (< 48rem). Cards without it are hidden on phones. */
+  sm?: Spot;
+  /** Tablets (48–64rem). */
+  md: Spot;
+  /** Desktops (≥ 64rem). */
+  lg: Spot;
+}
+
+const cards: Card[] = [
+  {
+    src: copaVerdeAzul,
+    alt: 'Post de divulgação do campeonato Copa Verde-Azul, com data, horário e um jogador comemorando',
+    depth: 1,
+    md: { x: 12, y: 19, w: '7rem', r: -7 },
+    lg: { x: 7, y: 25, w: 'clamp(7rem, 8vw, 9rem)', r: -7 },
+  },
+  {
+    src: formacaoTaticaLogo,
+    alt: 'Logotipo da Formação Tática: as letras F e T em verde e cinza formando uma seta',
+    depth: 2,
+    sm: { x: 18, y: '8.75rem', w: '4.5rem', r: -8 },
+    md: { x: 36, y: 18, w: '6rem', r: 6 },
+    lg: { x: 23, y: 18, w: 'clamp(6rem, 7vw, 8rem)', r: 6 },
+  },
+  {
+    src: vitaFrasco,
+    alt: 'Frasco da marca Vita sobre fundo amarelo, com sombra de folhagem',
+    depth: 3,
+    sm: { x: 22, y: 'calc(100% - 5rem)', w: '4.75rem', r: 5 },
+    md: { x: 11, y: 52, w: '8rem', r: 5 },
+    lg: { x: 11, y: 56, w: 'clamp(8rem, 10vw, 11rem)', r: 5 },
+  },
+  {
+    src: thumbMourinho,
+    alt: 'Thumbnail do vídeo “The Special Mourinho”, do canal Formação Tática',
+    depth: 2,
+    md: { x: 27, y: 85, w: '11rem', r: -4 },
+    lg: { x: 21, y: 85, w: 'clamp(10rem, 13vw, 15rem)', r: -4 },
+  },
+  {
+    src: lipediosLogo,
+    alt: 'Logotipo do Lipedios+: letras brancas com brilho neon sobre fundo azul',
+    depth: 2,
+    sm: { x: 78, y: 'calc(100% - 4.5rem)', w: '4.5rem', r: -6 },
+    md: { x: 64, y: 17, w: '6rem', r: -6 },
+    lg: { x: 78, y: 18, w: 'clamp(6rem, 7vw, 8rem)', r: -6 },
+  },
+  {
+    src: vitaLogo,
+    alt: 'Logotipo da Vita, com duas folhas e o slogan “O natural é essencial”',
+    depth: 1,
+    md: { x: 89, y: 22, w: '6rem', r: 8 },
+    lg: { x: 93, y: 26, w: 'clamp(6rem, 7vw, 8rem)', r: 8 },
+  },
+  {
+    src: ilustracaoAmarela,
+    alt: 'Ilustração em amarelo e preto de uma garota com flores no cabelo',
+    depth: 3,
+    sm: { x: 80, y: '8.75rem', w: '4.75rem', r: 6 },
+    md: { x: 89, y: 52, w: '8rem', r: -5 },
+    lg: { x: 89, y: 57, w: 'clamp(8rem, 10vw, 11rem)', r: -5 },
+  },
+  {
+    src: vitaBisnaga,
+    alt: 'Mão segurando uma bisnaga de creme da Vita sobre tecido claro',
+    depth: 1,
+    md: { x: 73, y: 86, w: '7rem', r: 6 },
+    lg: { x: 77, y: 86, w: 'clamp(6rem, 8vw, 9rem)', r: 6 },
+  },
+];
+
+const vars = (prefix: string, spot?: Spot) =>
+  spot
+    ? {
+        [`--x-${prefix}`]: `${spot.x}%`,
+        [`--y-${prefix}`]: typeof spot.y === 'number' ? `${spot.y}%` : spot.y,
+        [`--w-${prefix}`]: spot.w,
+        [`--r-${prefix}`]: `${spot.r}deg`,
+      }
+    : {};
+---
+
+<div class="hero-cards">
+  {cards.map((card) => (
+    <div
+      class="hero-card"
+      data-depth={card.depth}
+      data-phone={card.sm ? 'show' : 'hide'}
+      style={{ ...vars('sm', card.sm), ...vars('md', card.md), ...vars('lg', card.lg) }}
+    >
+      <Picture
+        src={card.src}
+        alt={card.alt}
+        formats={['avif', 'webp']}
+        width={360}
+        loading={card.sm ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+    </div>
+  ))}
+</div>
+
+<style>
+  /* Cards are positioned against the hero section, under its text. */
+  .hero-cards {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .hero-card {
+    --x: var(--x-sm);
+    --y: var(--y-sm);
+    --w: var(--w-sm);
+    --r: var(--r-sm);
+    --offset: 4px;
+
+    position: absolute;
+    inset-inline-start: var(--x);
+    inset-block-start: var(--y);
+    inline-size: var(--w);
+    translate: -50% -50%;
+    rotate: var(--r);
+    padding: var(--space-3xs);
+    background-color: var(--color-white);
+    border-radius: var(--radius-m);
+    /* A flat offset shadow in translucent paper: ink shadows vanish on an ink surface. */
+    box-shadow: var(--offset) var(--offset) 0
+      color-mix(in srgb, var(--color-paper) 14%, transparent);
+  }
+
+  .hero-card :global(img) {
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--radius-s);
+  }
+
+  /* Depth: near cards stack on top and cast a longer shadow. */
+  .hero-card[data-depth='1'] {
+    z-index: 1;
+    --offset: 4px;
+  }
+
+  .hero-card[data-depth='2'] {
+    z-index: 2;
+    --offset: 8px;
+  }
+
+  .hero-card[data-depth='3'] {
+    z-index: 3;
+    --offset: 12px;
+  }
+
+  /* Phones show only the cards with a phone position (lazy ones are never downloaded). */
+  .hero-card[data-phone='hide'] {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .hero-card {
+      --x: var(--x-md);
+      --y: var(--y-md);
+      --w: var(--w-md);
+      --r: var(--r-md);
+    }
+
+    .hero-card[data-phone='hide'] {
+      display: block;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .hero-card {
+      --x: var(--x-lg);
+      --y: var(--y-lg);
+      --w: var(--w-lg);
+      --r: var(--r-lg);
+    }
+  }
+</style>
