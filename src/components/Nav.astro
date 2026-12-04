@@ -33,16 +33,43 @@ const links: NavLink[] = [
     <a class="nav-cta" href={withBase('#contact')}>
       Vamos conversar
     </a>
+
+    <button
+      type="button"
+      class="nav-toggle"
+      aria-label="Menu"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+    </button>
+
+    <div id="mobile-menu" class="mobile-menu" hidden>
+      <ul role="list" class="menu-links">
+        {links.map((link) => (
+          <li>
+            <a class="menu-link" href={withBase(`#${link.id}`)} data-section={link.id}>
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="menu-cta" href={withBase('#contact')}>
+        Vamos conversar
+      </a>
+    </div>
   </nav>
 </header>
 
 <script>
-  // Highlights the link of the section crossing the middle of the viewport.
-  const links = document.querySelectorAll<HTMLAnchorElement>('.nav-link[data-section]');
+  /* ------------------------------------------------------------ Active link */
+
+  // Desktop and mobile links share data-section, so both get the active state.
+  const sectionLinks = document.querySelectorAll<HTMLAnchorElement>('a[data-section]');
   const sections = document.querySelectorAll<HTMLElement>('main section[id]');
 
   function setActive(id: string): void {
-    for (const link of links) {
+    for (const link of sectionLinks) {
       if (link.dataset.section === id) {
         link.setAttribute('aria-current', 'location');
       } else {
@@ -51,7 +78,7 @@ const links: NavLink[] = [
     }
   }
 
-  if (links.length > 0 && sections.length > 0 && 'IntersectionObserver' in window) {
+  if (sectionLinks.length > 0 && sections.length > 0 && 'IntersectionObserver' in window) {
     const lastSection = sections[sections.length - 1];
     let sectionAtLine = '';
     let atPageEnd = false;
@@ -85,6 +112,70 @@ const links: NavLink[] = [
       { rootMargin: '0px 0px 4px 0px' },
     ).observe(sentinel);
   }
+
+  /* ------------------------------------------------------------ Mobile menu */
+
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const nav = document.querySelector<HTMLElement>('.nav');
+  const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
+  const menu = document.getElementById('mobile-menu');
+
+  if (header && nav && toggle && menu) {
+    // Without this flag (no JavaScript), small screens keep the scrollable link row.
+    nav.dataset.enhanced = '';
+
+    const isOpen = (): boolean => toggle.getAttribute('aria-expanded') === 'true';
+
+    // Everything outside the header becomes inert while the menu covers the page.
+    const setPageInert = (inert: boolean): void => {
+      for (const element of document.body.children) {
+        if (element !== header && element instanceof HTMLElement) element.inert = inert;
+      }
+    };
+
+    const open = (): void => {
+      toggle.setAttribute('aria-expanded', 'true');
+      menu.hidden = false;
+      document.documentElement.dataset.menuOpen = '';
+      setPageInert(true);
+      menu.querySelector<HTMLAnchorElement>('a')?.focus();
+    };
+
+    const close = ({ returnFocus = true } = {}): void => {
+      if (!isOpen()) return;
+      toggle.setAttribute('aria-expanded', 'false');
+      menu.hidden = true;
+      delete document.documentElement.dataset.menuOpen;
+      setPageInert(false);
+      if (returnFocus) toggle.focus({ preventScroll: true });
+    };
+
+    toggle.addEventListener('click', () => (isOpen() ? close() : open()));
+
+    // A click anywhere on the panel closes it: on a link the browser then follows it as
+    // usual; elsewhere it counts as a click outside the menu items.
+    menu.addEventListener('click', (event) => {
+      const onLink = event.target instanceof Element && event.target.closest('a') !== null;
+      if (!onLink) {
+        close();
+        return;
+      }
+      // Following an in-page link moves focus to the document after this handler runs,
+      // so focus goes back to the button once that navigation is done.
+      close({ returnFocus: false });
+      setTimeout(() => toggle.focus({ preventScroll: true }), 0);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) close();
+    });
+
+    // Growing past the breakpoint hides the panel, so the open state must not linger.
+    const desktop = window.matchMedia('(min-width: 48rem)');
+    desktop.addEventListener('change', (event) => {
+      if (event.matches) close({ returnFocus: false });
+    });
+  }
 </script>
 
 <style>
@@ -99,22 +190,37 @@ const links: NavLink[] = [
     pointer-events: none; /* only the pill itself takes clicks */
   }
 
+  /* ------------------------------------------------------------------ Pill */
+
   .nav {
+    position: relative;
+    isolation: isolate;
     display: flex;
     align-items: center;
     gap: var(--space-2xs);
     max-inline-size: 100%;
     padding: var(--space-2xs);
     color: var(--color-paper);
+    pointer-events: auto;
+  }
+
+  /*
+   * The frosted background lives on a pseudo-element: a backdrop-filter on .nav itself
+   * would trap the fixed full-screen menu inside the pill.
+   */
+  .nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     background-color: color-mix(in srgb, var(--color-ink) 92%, transparent);
     border: 1px solid color-mix(in srgb, var(--color-paper) 12%, transparent);
     border-radius: var(--radius-pill);
     box-shadow: var(--shadow-m);
-    pointer-events: auto;
   }
 
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    .nav {
+    .nav::before {
       background-color: color-mix(in srgb, var(--color-ink) 85%, transparent);
       -webkit-backdrop-filter: blur(14px) saturate(140%);
       backdrop-filter: blur(14px) saturate(140%);
@@ -128,6 +234,7 @@ const links: NavLink[] = [
 
   .nav-logo {
     display: grid;
+    flex-shrink: 0;
     place-items: center;
     inline-size: 2.75rem;
     block-size: 2.75rem;
@@ -164,5 +271,159 @@ const links: NavLink[] = [
 
   .nav-cta:hover {
     background-color: color-mix(in srgb, var(--color-highlight) 65%, var(--color-paper));
+  }
+
+  /* ---------------------------------------------------------- Menu button */
+
+  .nav-toggle {
+    display: none;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    margin-inline-start: auto;
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+  }
+
+  /* Three bars: the span is the middle one, its pseudo-elements the outer ones. */
+  .nav-toggle-icon,
+  .nav-toggle-icon::before,
+  .nav-toggle-icon::after {
+    display: block;
+    inline-size: 1.375rem;
+    block-size: 2px;
+    background-color: currentColor;
+    border-radius: var(--radius-pill);
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .nav-toggle-icon {
+    position: relative;
+  }
+
+  .nav-toggle-icon::before,
+  .nav-toggle-icon::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+  }
+
+  .nav-toggle-icon::before {
+    transform: translateY(-7px);
+  }
+
+  .nav-toggle-icon::after {
+    transform: translateY(7px);
+  }
+
+  /* Open: the bars turn into an X. */
+  .nav-toggle[aria-expanded='true'] .nav-toggle-icon {
+    background-color: transparent;
+  }
+
+  .nav-toggle[aria-expanded='true'] .nav-toggle-icon::before {
+    transform: rotate(45deg);
+  }
+
+  .nav-toggle[aria-expanded='true'] .nav-toggle-icon::after {
+    transform: rotate(-45deg);
+  }
+
+  /* --------------------------------------------------------------- Panel */
+
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: -2; /* under the pill, so the X stays reachable */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-xl);
+    padding: var(--space-4xl) var(--space-gutter) var(--space-2xl);
+    overflow-y: auto;
+    color: var(--color-paper);
+    background-color: var(--color-ink);
+    animation: menu-in var(--duration-base) var(--ease-out);
+  }
+
+  .mobile-menu[hidden] {
+    display: none;
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.75rem);
+    }
+  }
+
+  .menu-links {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .nav .menu-link {
+    display: inline-block;
+    border-radius: var(--radius-s); /* a highlighter mark, not a pill */
+    padding-inline: 0.15em;
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    line-height: var(--leading-tight);
+  }
+
+  .menu-link[aria-current='location'] {
+    background-color: var(--color-highlight);
+    color: var(--color-ink);
+  }
+
+  .menu-cta {
+    align-self: flex-start;
+    padding: var(--space-s) var(--space-l);
+    font-weight: var(--weight-medium);
+    background-color: var(--color-highlight);
+    color: var(--color-ink);
+  }
+
+  /* ---------------------------------------------------------- Breakpoints */
+
+  @media (max-width: 47.99rem) {
+    /* Full-width bar on small screens: logo on the left, menu button on the right. */
+    .nav {
+      inline-size: 100%;
+    }
+
+    /* Without JavaScript the links stay available as a scrollable row. */
+    .nav:not([data-enhanced]) .nav-links {
+      overflow-x: auto;
+    }
+
+    .nav-cta {
+      display: none;
+    }
+
+    .nav[data-enhanced] .nav-links {
+      display: none;
+    }
+
+    .nav[data-enhanced] .nav-toggle {
+      display: grid;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .mobile-menu {
+      display: none;
+    }
+  }
+
+  /* Locks page scroll while the menu is open. */
+  :global(html[data-menu-open]) {
+    overflow: hidden;
   }
 </style>
