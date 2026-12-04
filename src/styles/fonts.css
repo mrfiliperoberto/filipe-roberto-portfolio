@@ -1,0 +1,17 @@
+/*
+ * Self-hosted fonts (Fontsource). Only the weights used by the design are imported.
+ * Each file declares latin and latin-ext subsets via unicode-range, so browsers
+ * download only the subsets a page actually needs.
+ */
+
+/* Display: headings */
+@import '@fontsource/bebas-neue/400.css';
+
+/* Mono: manifesto, captions, details */
+@import '@fontsource/courier-prime/400.css';
+@import '@fontsource/courier-prime/400-italic.css';
+@import '@fontsource/courier-prime/700.css';
+
+/* Body: running text (variable weight axis, 100–1000) */
+@import '@fontsource-variable/dm-sans/wght.css';
+@import '@fontsource-variable/dm-sans/wght-italic.css';

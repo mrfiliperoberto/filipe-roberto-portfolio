@@ -39,16 +39,45 @@ src/
 ├── content/projects/   Project entries (content collections)
 ├── layouts/            Page layouts
 ├── pages/              Routes: each file becomes a page
-└── styles/             Global styles and design tokens
+└── styles/             Fonts, design tokens and global styles
 astro.config.mjs        Astro configuration (site URL and base path)
 ```
 
 The site is served from the `/filipe-roberto-portfolio` subpath on GitHub Pages, so internal links and files from `public/` must be prefixed with `import.meta.env.BASE_URL`.
 
+## Design tokens
+
+All tokens are CSS custom properties in [`src/styles/tokens.css`](src/styles/tokens.css): colors, fonts, a fluid type scale, spacing, radii, shadows, transitions and container widths. A temporary visual reference lives at `/styleguide` (not indexed by search engines).
+
+### Palette
+
+| Token                    | Value     | Use                                                               |
+| ------------------------ | --------- | ----------------------------------------------------------------- |
+| `--color-ink`            | `#111111` | Dark section background, main text                                |
+| `--color-paper`          | `#F4F1EA` | Light section background                                          |
+| `--color-white`          | `#FFFFFF` | Cards                                                             |
+| `--color-highlight`      | `#FFE600` | Accent: always as a background with ink text, never as text color |
+| `--color-muted`          | `#8A8A8A` | Secondary text on ink                                             |
+| `--color-muted-on-light` | `#6B6B6B` | Secondary text on paper and white (WCAG AA)                       |
+
+There is no theme switch: sections alternate between `.surface-ink` and `.surface-paper`, and each surface sets the right text colors.
+
+### Typography
+
+Fonts are self-hosted with [Fontsource](https://fontsource.org) (no requests to Google Fonts).
+
+| Token            | Font          | Use                             |
+| ---------------- | ------------- | ------------------------------- |
+| `--font-display` | Bebas Neue    | Headings                        |
+| `--font-mono`    | Courier Prime | Manifesto, captions and details |
+| `--font-body`    | DM Sans       | Running text                    |
+
+Font sizes use `clamp()` to scale fluidly between 360px and 1440px viewports, from `--text-xs` (12–13px) to `--text-display` (64–160px).
+
 ## Roadmap
 
 - [x] GitHub Pages deploy
-- [ ] Design tokens
+- [x] Design tokens
 - [ ] Navigation & intro
 - [ ] Hero
 - [ ] About

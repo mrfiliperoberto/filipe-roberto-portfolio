@@ -1,0 +1,332 @@
+---
+/*
+ * Temporary styleguide: a visual check of the design tokens.
+ * Not linked from the site and excluded from search engines.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Swatch {
+  name: string;
+  token: string;
+  hex: string;
+  usage: string;
+}
+
+interface FontSample {
+  name: string;
+  token: string;
+  usage: string;
+  sample: string;
+}
+
+interface TypeStep {
+  token: string;
+  range: string;
+}
+
+const swatches: Swatch[] = [
+  { name: 'Ink', token: '--color-ink', hex: '#111111', usage: 'Fundo escuro, texto principal' },
+  { name: 'Paper', token: '--color-paper', hex: '#F4F1EA', usage: 'Fundo claro' },
+  { name: 'White', token: '--color-white', hex: '#FFFFFF', usage: 'Cards' },
+  {
+    name: 'Highlight',
+    token: '--color-highlight',
+    hex: '#FFE600',
+    usage: 'Acento: só como fundo, com texto ink',
+  },
+  { name: 'Muted', token: '--color-muted', hex: '#8A8A8A', usage: 'Texto secundário sobre ink' },
+  {
+    name: 'Muted on light',
+    token: '--color-muted-on-light',
+    hex: '#6B6B6B',
+    usage: 'Texto secundário sobre paper e white',
+  },
+];
+
+const fonts: FontSample[] = [
+  {
+    name: 'Bebas Neue',
+    token: '--font-display',
+    usage: 'Títulos',
+    sample: 'Identidade visual, motion e web',
+  },
+  {
+    name: 'Courier Prime',
+    token: '--font-mono',
+    usage: 'Manifesto, legendas, detalhes',
+    sample: 'Todo projeto começa com uma boa pergunta.',
+  },
+  {
+    name: 'DM Sans',
+    token: '--font-body',
+    usage: 'Texto corrido',
+    sample:
+      'Crio marcas, animações e sites que contam histórias com clareza, ritmo e personalidade.',
+  },
+];
+
+const typeScale: TypeStep[] = [
+  { token: '--text-display', range: '64 → 160px' },
+  { token: '--text-3xl', range: '48 → 96px' },
+  { token: '--text-2xl', range: '36 → 64px' },
+  { token: '--text-xl', range: '28 → 44px' },
+  { token: '--text-lg', range: '22 → 30px' },
+  { token: '--text-md', range: '18 → 22px' },
+  { token: '--text-base', range: '16 → 18px' },
+  { token: '--text-sm', range: '14 → 15px' },
+  { token: '--text-xs', range: '12 → 13px' },
+];
+
+const displaySteps = new Set(['--text-display', '--text-3xl', '--text-2xl', '--text-xl']);
+---
+
+<BaseLayout title="Styleguide" description="Guia visual temporário dos design tokens.">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+
+  <main>
+    <header class="surface-paper section page-header">
+      <div class="container">
+        <p class="label">Página temporária · não indexada</p>
+        <h1 class="page-title">Styleguide</h1>
+        <p class="lead">Amostra visual dos design tokens: cores, fontes, escala e superfícies.</p>
+      </div>
+    </header>
+
+    <section class="surface-paper section" aria-labelledby="colors-title">
+      <div class="container">
+        <h2 id="colors-title">Cores</h2>
+        <ul role="list" class="swatches">
+          {swatches.map((swatch) => (
+            <li class="swatch">
+              <span class="swatch-color" style={`background-color: var(${swatch.token})`} />
+              <span class="swatch-name">{swatch.name}</span>
+              <code class="swatch-meta">{swatch.hex}</code>
+              <code class="swatch-meta">{swatch.token}</code>
+              <span class="swatch-usage">{swatch.usage}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="surface-ink section" aria-labelledby="fonts-title">
+      <div class="container">
+        <h2 id="fonts-title">Fontes</h2>
+        <ul role="list" class="fonts">
+          {fonts.map((font) => (
+            <li class="font">
+              <p class="label">
+                {font.name} · <code>{font.token}</code> · {font.usage}
+              </p>
+              <p class="font-sample" style={`font-family: var(${font.token})`}>
+                {font.sample}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="surface-paper section" aria-labelledby="scale-title">
+      <div class="container">
+        <h2 id="scale-title">Escala tipográfica</h2>
+        <p class="hint">Redimensione a janela: os tamanhos são fluidos entre 360px e 1440px.</p>
+        <ul role="list" class="scale">
+          {typeScale.map((step) => (
+            <li class="scale-step">
+              <p class="label">
+                <code>{step.token}</code> · {step.range}
+              </p>
+              <p
+                class:list={['scale-sample', { 'is-display': displaySteps.has(step.token) }]}
+                style={`font-size: var(${step.token})`}
+              >
+                Filipe Roberto
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="surface-ink section" aria-labelledby="dark-title">
+      <div class="container">
+        <div class="prose">
+          <p class="label">
+            Superfície escura · <code>.surface-ink</code>
+          </p>
+          <h2 id="dark-title">Seção escura</h2>
+          <p>
+            Texto corrido em DM Sans sobre ink. Um <a href="#dark-title">link de exemplo</a> mostra
+            o hover com marca-texto; navegue com Tab para ver o anel de foco.
+          </p>
+          <p class="muted">Texto secundário em --color-muted (5.47:1 sobre ink).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="surface-paper section" aria-labelledby="light-title">
+      <div class="container">
+        <div class="prose">
+          <p class="label">
+            Superfície clara · <code>.surface-paper</code>
+          </p>
+          <h2 id="light-title">Seção clara</h2>
+          <p>
+            Texto corrido em DM Sans sobre paper. Um <a href="#light-title">link de exemplo</a>{' '}
+            mostra o hover com marca-texto; navegue com Tab para ver o anel de foco.
+          </p>
+          <p class="muted">Texto secundário em --color-muted-on-light (4.72:1 sobre paper).</p>
+          <div class="card">
+            <p class="label">Card · --color-white · --shadow-hard</p>
+            <p>Cards usam fundo white sobre paper.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="surface-ink section" aria-labelledby="highlight-title">
+      <div class="container">
+        <p class="label">
+          Marca-texto · <code>&lt;mark&gt;</code>
+        </p>
+        <h2 id="highlight-title" class="highlight-title">
+          Design que <mark>marca</mark> presença
+        </h2>
+        <p class="hint">Selecione qualquer texto da página: a seleção também usa o marca-texto.</p>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .container {
+    width: min(100% - 2 * var(--space-gutter), var(--container-default));
+    margin-inline: auto;
+  }
+
+  .section {
+    padding-block: var(--space-section);
+  }
+
+  .section h2 {
+    margin-block-end: var(--space-l);
+  }
+
+  .label,
+  .hint {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .label {
+    margin-block-end: var(--space-2xs);
+  }
+
+  .hint {
+    margin-block-end: var(--space-l);
+  }
+
+  .page-header {
+    padding-block-end: 0;
+  }
+
+  .page-title {
+    font-size: var(--text-display);
+  }
+
+  .lead {
+    max-width: var(--measure);
+    margin-block-start: var(--space-m);
+    font-size: var(--text-md);
+  }
+
+  /* Colors */
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: var(--space-m);
+  }
+
+  .swatch {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3xs);
+  }
+
+  .swatch-color {
+    aspect-ratio: 4 / 3;
+    margin-block-end: var(--space-2xs);
+    border: 1px solid rgb(17 17 17 / 0.15);
+    border-radius: var(--radius-m);
+  }
+
+  .swatch-name {
+    font-weight: var(--weight-bold);
+  }
+
+  .swatch-meta,
+  .swatch-usage {
+    font-size: var(--text-sm);
+  }
+
+  .swatch-usage {
+    color: var(--color-text-muted);
+  }
+
+  /* Fonts */
+  .fonts {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .font-sample {
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+  }
+
+  /* Type scale */
+  .scale {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  .scale-sample {
+    line-height: var(--leading-snug);
+  }
+
+  .scale-sample.is-display {
+    font-family: var(--font-display);
+    line-height: var(--leading-tight);
+  }
+
+  /* Surfaces */
+  .prose {
+    max-width: var(--measure);
+  }
+
+  .prose > * + * {
+    margin-block-start: var(--space-s);
+  }
+
+  .muted {
+    color: var(--color-text-muted);
+  }
+
+  .card {
+    margin-block-start: var(--space-l);
+    padding: var(--space-m);
+    background-color: var(--color-white);
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-s);
+    box-shadow: var(--shadow-hard);
+  }
+
+  /* Highlight */
+  .highlight-title {
+    font-size: var(--text-3xl);
+  }
+</style>
