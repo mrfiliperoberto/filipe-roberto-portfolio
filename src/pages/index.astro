@@ -1,14 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
 ---
 
 <BaseLayout intro>
   <main>
-    <section id="hero" class="surface-ink section hero" aria-labelledby="hero-title">
-      <div class="container">
-        <h1 id="hero-title">Filipe Roberto</h1>
-      </div>
-    </section>
+    <Hero />
 
     <section id="about" class="surface-paper section" aria-labelledby="about-title">
       <div class="container">
@@ -35,16 +32,3 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </section>
   </main>
 </BaseLayout>
-
-<style>
-  /* Provisional: the hero fills the first screen until its real layout lands. */
-  .hero {
-    display: grid;
-    align-items: center;
-    min-block-size: 100svh;
-  }
-
-  .hero h1 {
-    font-size: var(--text-display);
-  }
-</style>

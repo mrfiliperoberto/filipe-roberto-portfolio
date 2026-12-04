@@ -1,0 +1,115 @@
+---
+import { withBase } from '../lib/paths';
+---
+
+<section id="hero" class="surface-ink section hero" aria-labelledby="hero-title">
+  <div class="container hero-content">
+    <h1 id="hero-title" class="hero-title">
+      <span class="hero-line">Do traço</span>
+      <span class="hero-line">
+        ao <mark>código</mark>
+      </span>
+    </h1>
+
+    <p class="hero-tagline">
+      Identidade visual, motion e sites para criadores e marcas que querem ser lembrados.
+    </p>
+
+    <div class="hero-actions">
+      <a class="hero-button hero-button-primary" href={withBase('#work')}>
+        Ver trabalhos
+      </a>
+      <a class="hero-button hero-button-secondary" href={withBase('#contact')}>
+        Vamos conversar
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* The hero fills the first screen; its content sits in the middle. */
+  .hero {
+    display: grid;
+    place-items: center;
+    min-block-size: 100svh;
+  }
+
+  .hero-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-l);
+    text-align: center;
+  }
+
+  .hero-title {
+    font-size: var(--text-display);
+  }
+
+  /* One line per phrase, so the break always falls on "Do traço / ao código". */
+  .hero-line {
+    display: block;
+  }
+
+  /*
+   * Bebas Neue's font box is taller than the tight line height, so an inline
+   * highlight would paint over the cedilla in "traço" and spill below the line.
+   * As an inline block the highlight is exactly one line tall.
+   */
+  .hero-title mark {
+    display: inline-block;
+    padding-block-start: 0.06em;
+  }
+
+  .hero-tagline {
+    max-inline-size: 34ch;
+    font-family: var(--font-mono);
+    font-size: var(--text-md);
+    line-height: var(--leading-snug);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xs);
+  }
+
+  .hero-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 3rem;
+    padding: var(--space-xs) var(--space-m);
+    font-size: var(--text-base);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-snug);
+    text-decoration: none;
+    border: 2px solid transparent;
+    border-radius: var(--radius-pill);
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .hero-button-primary {
+    background-color: var(--color-highlight);
+    color: var(--color-ink);
+  }
+
+  .hero-button-primary:hover {
+    background-color: color-mix(in srgb, var(--color-highlight) 65%, var(--color-paper));
+  }
+
+  .hero-button-secondary {
+    border-color: var(--color-paper);
+    color: var(--color-paper);
+  }
+
+  /* The secondary button fills with paper instead of the global highlight hover. */
+  .hero-button-secondary:hover {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+</style>
