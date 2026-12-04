@@ -1,0 +1,137 @@
+---
+/*
+ * Animated intro: an ink overlay draws the monogram, then wipes away (ink, then highlight)
+ * to reveal the page. Render it as the first element of <body>.
+ *
+ * - Plays once per browser session, never with prefers-reduced-motion, never without JS.
+ * - The page is fully rendered underneath; the overlay is aria-hidden.
+ * - Any click, key press or wheel skips it.
+ */
+import Monogram from './Monogram.astro';
+---
+
+{/*
+ * Runs before the first paint, so the overlay is either there from the first frame or never.
+ * Without JavaScript this never runs and the overlay stays display: none.
+ */}
+<script is:inline>
+  (function () {
+    try {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (sessionStorage.getItem('intro-seen')) return;
+      sessionStorage.setItem('intro-seen', '1');
+      document.documentElement.dataset.intro = 'play';
+    } catch (error) {
+      // Storage is blocked: skip the intro rather than replay it on every page load.
+    }
+  })();
+</script>
+
+<div class="intro" aria-hidden="true">
+  <div class="intro-layer intro-layer-highlight"></div>
+  <div class="intro-layer intro-layer-ink">
+    <div class="intro-mark">
+      <Monogram decorative />
+    </div>
+  </div>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const overlay = document.querySelector<HTMLElement>('.intro');
+
+  if (overlay && root.dataset.intro === 'play') {
+    // The CSS failsafe already hid the overlay (e.g. GSAP took too long to load).
+    const failsafeFired = (): boolean => getComputedStyle(overlay).visibility === 'hidden';
+
+    const finish = (): void => {
+      overlay.remove();
+      delete root.dataset.intro;
+    };
+
+    // GSAP is only downloaded when the intro actually plays.
+    const { gsap } = await import('gsap');
+
+    if (failsafeFired()) {
+      finish();
+    } else {
+      overlay.style.animation = 'none'; // GSAP is in charge now: cancel the failsafe
+
+      const strokes = overlay.querySelectorAll('.monogram-stroke');
+      const ink = overlay.querySelector('.intro-layer-ink');
+      const highlight = overlay.querySelector('.intro-layer-highlight');
+
+      const timeline = gsap.timeline();
+      timeline
+        // Draw the monogram stroke by stroke.
+        .to(strokes, { strokeDashoffset: 0, duration: 0.55, ease: 'power2.inOut', stagger: 0.18 })
+        // Short hold, then the ink layer wipes up and reveals the highlight layer...
+        .to(ink, { yPercent: -100, duration: 0.6, ease: 'power3.inOut' }, '+=0.3')
+        // ...which follows right behind and reveals the page.
+        .to(highlight, { yPercent: -100, duration: 0.6, ease: 'power3.inOut' }, '<0.12');
+
+      // Any interaction fast-forwards what is left (at most about a quarter of a second).
+      const skip = (): void => {
+        timeline.timeScale(8);
+      };
+      const skipEvents = ['pointerdown', 'keydown', 'wheel'] as const;
+      for (const type of skipEvents)
+        window.addEventListener(type, skip, { once: true, passive: true });
+      timeline.eventCallback('onComplete', () => {
+        for (const type of skipEvents) window.removeEventListener(type, skip);
+        finish();
+      });
+    }
+  }
+</script>
+
+<style>
+  .intro {
+    display: none;
+  }
+
+  :global(html[data-intro='play']) .intro {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    display: block;
+    overflow: hidden;
+    /* Failsafe: if the animation never starts, get out of the way after 3s. */
+    animation: intro-failsafe 0s linear 3s forwards;
+  }
+
+  @keyframes intro-failsafe {
+    to {
+      visibility: hidden;
+    }
+  }
+
+  .intro-layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .intro-layer-highlight {
+    background-color: var(--color-highlight);
+  }
+
+  .intro-layer-ink {
+    display: grid;
+    place-items: center;
+    color: var(--color-paper);
+    background-color: var(--color-ink);
+  }
+
+  .intro-mark {
+    inline-size: clamp(6rem, 4rem + 10vw, 11rem);
+  }
+
+  /*
+   * Strokes start hidden. With pathLength="1", a 1-long dash and a 2-long gap shifted by 1
+   * leaves the whole path inside the gap, so not even the square caps show.
+   */
+  .intro-mark :global(.monogram-stroke) {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+  }
+</style>

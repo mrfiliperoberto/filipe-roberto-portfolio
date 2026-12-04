@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Intro from '../components/Intro.astro';
 import Nav from '../components/Nav.astro';
 import { withBase } from '../lib/paths';
 
@@ -10,13 +11,15 @@ interface Props {
   description?: string;
   /** Document language. */
   lang?: string;
+  /** Play the animated intro on this page (first visit of the session only). */
+  intro?: boolean;
 }
 
 const SITE_NAME = 'Filipe Roberto';
 const DEFAULT_DESCRIPTION =
   'Portfólio de Filipe Roberto: identidade visual, motion design, edição de vídeo e desenvolvimento web.';
 
-const { title, description = DEFAULT_DESCRIPTION, lang = 'pt-BR' } = Astro.props;
+const { title, description = DEFAULT_DESCRIPTION, lang = 'pt-BR', intro = false } = Astro.props;
 
 const pageTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
 ---
@@ -35,6 +38,7 @@ const pageTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
     <slot name="head" />
   </head>
   <body>
+    {intro && <Intro />}
     <Nav />
     <slot />
   </body>
