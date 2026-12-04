@@ -1,5 +1,6 @@
 ---
 import { withBase } from '../lib/paths';
+import Monogram from './Monogram.astro';
 
 interface NavLink {
   id: string;
@@ -17,7 +18,7 @@ const links: NavLink[] = [
 <header class="site-header">
   <nav class="nav" aria-label="Principal">
     <a class="nav-logo" href={withBase('#top')} aria-label="Filipe Roberto, voltar ao início">
-      <span aria-hidden="true">FR</span>
+      <Monogram decorative />
     </a>
 
     <ul role="list" class="nav-links">
@@ -238,9 +239,7 @@ const links: NavLink[] = [
     place-items: center;
     inline-size: 2.75rem;
     block-size: 2.75rem;
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
-    line-height: 1;
+    padding: 0.5rem; /* the monogram fills the rest of the 44px touch target */
   }
 
   .nav-links {
