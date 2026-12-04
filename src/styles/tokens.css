@@ -1,0 +1,93 @@
+/*
+ * Design tokens.
+ * Fluid values interpolate between a 360px and a 1440px viewport.
+ * Each clamp() mixes rem and vw so text still scales with browser zoom.
+ */
+
+:root {
+  /* ---------------------------------------------------------------- Colors */
+  --color-ink: #111111; /* dark section background, main text */
+  --color-paper: #f4f1ea; /* light section background */
+  --color-white: #ffffff; /* cards */
+  --color-highlight: #ffe600; /* accent: background only, always with ink text */
+  --color-muted: #8a8a8a; /* secondary text on ink (5.47:1) */
+  --color-muted-on-light: #6b6b6b; /* secondary text on paper (4.72:1) and white (5.33:1) */
+
+  /* ----------------------------------------------------------------- Fonts */
+  --font-display: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+  --font-mono: 'Courier Prime', 'Courier New', ui-monospace, monospace;
+  --font-body:
+    'DM Sans Variable', 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+
+  /* ------------------------------------------------- Fluid type scale (min → max) */
+  --text-xs: clamp(0.75rem, 0.7292rem + 0.0926vw, 0.8125rem); /* 12 → 13px */
+  --text-sm: clamp(0.875rem, 0.8542rem + 0.0926vw, 0.9375rem); /* 14 → 15px */
+  --text-base: clamp(1rem, 0.9583rem + 0.1852vw, 1.125rem); /* 16 → 18px */
+  --text-md: clamp(1.125rem, 1.0417rem + 0.3704vw, 1.375rem); /* 18 → 22px */
+  --text-lg: clamp(1.375rem, 1.2083rem + 0.7407vw, 1.875rem); /* 22 → 30px */
+  --text-xl: clamp(1.75rem, 1.4167rem + 1.4815vw, 2.75rem); /* 28 → 44px */
+  --text-2xl: clamp(2.25rem, 1.6667rem + 2.5926vw, 4rem); /* 36 → 64px */
+  --text-3xl: clamp(3rem, 2rem + 4.4444vw, 6rem); /* 48 → 96px */
+  --text-display: clamp(4rem, 2rem + 8.8889vw, 10rem); /* 64 → 160px */
+
+  --leading-tight: 0.95; /* display headings */
+  --leading-snug: 1.2; /* subheadings */
+  --leading-normal: 1.6; /* running text */
+
+  --tracking-tight: -0.01em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.08em; /* uppercase mono labels */
+
+  --measure: 65ch; /* comfortable line length for running text */
+
+  /* --------------------------------------------------------------- Spacing */
+  --space-3xs: 0.25rem; /* 4px */
+  --space-2xs: 0.5rem; /* 8px */
+  --space-xs: 0.75rem; /* 12px */
+  --space-s: 1rem; /* 16px */
+  --space-m: 1.5rem; /* 24px */
+  --space-l: 2rem; /* 32px */
+  --space-xl: 3rem; /* 48px */
+  --space-2xl: 4rem; /* 64px */
+  --space-3xl: 6rem; /* 96px */
+  --space-4xl: 8rem; /* 128px */
+
+  --space-gutter: clamp(1.25rem, 0.8333rem + 1.8519vw, 2.5rem); /* 20 → 40px */
+  --space-section: clamp(4rem, 2.6667rem + 5.9259vw, 8rem); /* 64 → 128px */
+
+  /* ----------------------------------------------------------------- Radii */
+  --radius-none: 0;
+  --radius-s: 0.25rem;
+  --radius-m: 0.5rem;
+  --radius-l: 1rem;
+  --radius-pill: 999px;
+
+  /* --------------------------------------------------------------- Shadows */
+  --shadow-s: 0 1px 2px rgb(17 17 17 / 0.08);
+  --shadow-m: 0 4px 12px rgb(17 17 17 / 0.1);
+  --shadow-l: 0 12px 32px rgb(17 17 17 / 0.14);
+  --shadow-hard: 6px 6px 0 var(--color-ink); /* flat offset shadow for cards on paper */
+
+  /* ------------------------------------------------------------ Transitions */
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+  --duration-slower: 700ms;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* ------------------------------------------------------------ Containers */
+  --container-narrow: 42rem; /* 672px: text-heavy pages */
+  --container-default: 72rem; /* 1152px: most sections */
+  --container-wide: 90rem; /* 1440px: galleries, full-bleed grids */
+
+  /* ----------------------------------------------------------------- Focus */
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 3px;
+}
