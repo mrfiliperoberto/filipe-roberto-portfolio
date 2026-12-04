@@ -4,6 +4,47 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout>
   <main>
-    <h1>Filipe Roberto</h1>
+    <section id="hero" class="surface-ink section hero" aria-labelledby="hero-title">
+      <div class="container">
+        <h1 id="hero-title">Filipe Roberto</h1>
+      </div>
+    </section>
+
+    <section id="about" class="surface-paper section" aria-labelledby="about-title">
+      <div class="container">
+        <h2 id="about-title">Sobre</h2>
+      </div>
+    </section>
+
+    <section id="services" class="surface-ink section" aria-labelledby="services-title">
+      <div class="container">
+        <h2 id="services-title">Serviços</h2>
+      </div>
+    </section>
+
+    <section id="work" class="surface-paper section" aria-labelledby="work-title">
+      <div class="container">
+        <h2 id="work-title">Trabalhos</h2>
+      </div>
+    </section>
+
+    <section id="contact" class="surface-ink section" aria-labelledby="contact-title">
+      <div class="container">
+        <h2 id="contact-title">Contato</h2>
+      </div>
+    </section>
   </main>
 </BaseLayout>
+
+<style>
+  /* Provisional: the hero fills the first screen until its real layout lands. */
+  .hero {
+    display: grid;
+    align-items: center;
+    min-block-size: 100svh;
+  }
+
+  .hero h1 {
+    font-size: var(--text-display);
+  }
+</style>

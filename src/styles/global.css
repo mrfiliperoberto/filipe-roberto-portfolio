@@ -193,6 +193,19 @@ mark {
   --color-text-muted: var(--color-muted-on-light);
 }
 
+/* ------------------------------------------------------------------ Layout */
+
+/* Centered content column with fluid side gutters. */
+.container {
+  width: min(100% - 2 * var(--space-gutter), var(--container-default));
+  margin-inline: auto;
+}
+
+/* Vertical rhythm between page sections. */
+.section {
+  padding-block: var(--space-section);
+}
+
 /* ---------------------------------------------------------- Reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
