@@ -87,6 +87,10 @@
   --container-default: 72rem; /* 1152px: most sections */
   --container-wide: 90rem; /* 1440px: galleries, full-bleed grids */
 
+  /* --------------------------------------------------------------- Layers */
+  --z-nav: 100;
+  --z-overlay: 200; /* full-screen layers above the nav (mobile menu, intro) */
+
   /* ----------------------------------------------------------------- Focus */
   --focus-ring-width: 3px;
   --focus-ring-offset: 3px;

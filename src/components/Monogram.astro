@@ -1,0 +1,58 @@
+---
+/*
+ * Provisional "FR" monogram, drawn with strokes only.
+ *
+ * To swap in another design, replace the <path> elements inside <g> and keep, on each one:
+ * - pathLength="1", so the intro can draw any stroke by animating its dash offset from 1 to 0;
+ * - class="monogram-stroke", which the intro uses to find the strokes.
+ * Strokes use currentColor, so the monogram takes the text color of wherever it is placed.
+ */
+
+interface Props {
+  /** Accessible name. Ignored when the monogram is decorative. */
+  title?: string;
+  /** Hide from assistive technology, e.g. inside a link that already has a label. */
+  decorative?: boolean;
+  /** Unique id for the <title>; set it when more than one labelled monogram is on a page. */
+  id?: string;
+  class?: string;
+}
+
+const {
+  title = 'Filipe Roberto',
+  decorative = false,
+  id = 'monogram-title',
+  class: className,
+} = Astro.props;
+---
+
+<svg
+  class:list={['monogram', className]}
+  viewBox="0 0 64 64"
+  width="64"
+  height="64"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="4"
+  stroke-linecap="square"
+  stroke-linejoin="miter"
+  {...(decorative ? { 'aria-hidden': 'true' } : { role: 'img', 'aria-labelledby': id })}
+>
+  {!decorative && <title id={id}>{title}</title>}
+  <g>
+    {/* F: stem and top bar, then the middle bar */}
+    <path class="monogram-stroke" pathLength="1" d="M12 50V14H30"></path>
+    <path class="monogram-stroke" pathLength="1" d="M12 31H26"></path>
+    {/* R: stem, bowl and leg in one stroke (a clean corner), then the bar closing the bowl */}
+    <path class="monogram-stroke" pathLength="1" d="M36 50V14H45A9 9 0 0 1 45 32L54 50"></path>
+    <path class="monogram-stroke" pathLength="1" d="M36 32H45" stroke-linecap="butt"></path>
+  </g>
+</svg>
+
+<style>
+  .monogram {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+</style>

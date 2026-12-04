@@ -8,6 +8,7 @@ Live site: https://mrfiliperoberto.github.io/filipe-roberto-portfolio
 
 - [Astro](https://astro.build) for static site generation
 - [TypeScript](https://www.typescriptlang.org) in strict mode
+- [GSAP](https://gsap.com) for animation, loaded only when an animation plays
 - [Prettier](https://prettier.io) with `prettier-plugin-astro` for code formatting
 - [GitHub Pages](https://pages.github.com) for hosting (deployed with GitHub Actions)
 
@@ -38,12 +39,13 @@ src/
 ├── components/         Reusable Astro components
 ├── content/projects/   Project entries (content collections)
 ├── layouts/            Page layouts
+├── lib/                Shared helpers (e.g. withBase for internal URLs)
 ├── pages/              Routes: each file becomes a page
 └── styles/             Fonts, design tokens and global styles
 astro.config.mjs        Astro configuration (site URL and base path)
 ```
 
-The site is served from the `/filipe-roberto-portfolio` subpath on GitHub Pages, so internal links and files from `public/` must be prefixed with `import.meta.env.BASE_URL`.
+The site is served from the `/filipe-roberto-portfolio` subpath on GitHub Pages, so internal links and files from `public/` must go through `withBase()` from [`src/lib/paths.ts`](src/lib/paths.ts), which adds the base path.
 
 ## Design tokens
 
@@ -74,11 +76,35 @@ Fonts are self-hosted with [Fontsource](https://fontsource.org) (no requests to 
 
 Font sizes use `clamp()` to scale fluidly between 360px and 1440px viewports, from `--text-xs` (12–13px) to `--text-display` (64–160px).
 
+## Navigation and intro
+
+### Navigation
+
+[`Nav.astro`](src/components/Nav.astro) is a pill fixed at the top of every page: the monogram links back to the top, followed by the section links and a "Vamos conversar" call to action.
+
+- The link of the section in view is marked with `aria-current="location"`, using `IntersectionObserver`.
+- Smooth scrolling comes from CSS and is turned off for `prefers-reduced-motion`.
+- Below 768px the links move into a full-screen menu behind an accessible menu button (`aria-expanded`, `aria-controls`). It closes with Esc, a link or a click outside the links, then returns focus to the button. While it is open, the rest of the page is `inert` and does not scroll.
+- Without JavaScript the links stay visible as a scrollable row.
+
+### Intro
+
+[`Intro.astro`](src/components/Intro.astro) plays on the home page: an ink overlay draws the monogram stroke by stroke with GSAP, then wipes away (ink, then highlight) to reveal the page, in about 2 seconds.
+
+- It plays once per browser session (`sessionStorage`) and never with `prefers-reduced-motion` or without JavaScript.
+- Any click, key press or scroll skips it.
+- The page is fully rendered underneath and the overlay is `aria-hidden`, so content and SEO are unaffected.
+- GSAP is downloaded only when the intro plays. If it fails to load, a CSS fallback removes the overlay after 3 seconds.
+
+### Monogram
+
+[`Monogram.astro`](src/components/Monogram.astro) is a provisional "FR" drawn with strokes in `currentColor`. To replace it, swap the `<path>` elements and keep `pathLength="1"` and `class="monogram-stroke"` on each, so the intro can still draw it.
+
 ## Roadmap
 
 - [x] GitHub Pages deploy
 - [x] Design tokens
-- [ ] Navigation & intro
+- [x] Navigation & intro
 - [ ] Hero
 - [ ] About
 - [ ] Services
@@ -91,6 +117,6 @@ Font sizes use `clamp()` to scale fluidly between 360px and 1440px viewports, fr
 
 ## License
 
-The source code is licensed under the [MIT License](LICENSE).
+The source code is licensed under the [MIT License](LICENSE). Third-party dependencies keep their own licenses; GSAP is used under the [GSAP Standard License](https://gsap.com/standard-license).
 
 The images and design work in `src/assets/` (visual identities, illustrations, photos, video stills and other creative work) are **not** covered by the MIT License. They are © Filipe Roberto, all rights reserved, and may not be used, copied or redistributed without written permission.
