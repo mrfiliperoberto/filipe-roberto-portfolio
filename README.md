@@ -59,3 +59,9 @@ The site is served from the `/filipe-roberto-portfolio` subpath on GitHub Pages,
 - [ ] Contact
 - [ ] English version
 - [ ] Performance, SEO & accessibility
+
+## License
+
+The source code is licensed under the [MIT License](LICENSE).
+
+The images and design work in `src/assets/` (visual identities, illustrations, photos, video stills and other creative work) are **not** covered by the MIT License. They are © Filipe Roberto, all rights reserved, and may not be used, copied or redistributed without written permission.
