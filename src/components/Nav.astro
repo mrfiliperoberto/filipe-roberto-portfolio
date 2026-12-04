@@ -1,0 +1,168 @@
+---
+import { withBase } from '../lib/paths';
+
+interface NavLink {
+  id: string;
+  label: string;
+}
+
+const links: NavLink[] = [
+  { id: 'about', label: 'Sobre' },
+  { id: 'services', label: 'Serviços' },
+  { id: 'work', label: 'Trabalhos' },
+  { id: 'contact', label: 'Contato' },
+];
+---
+
+<header class="site-header">
+  <nav class="nav" aria-label="Principal">
+    <a class="nav-logo" href={withBase('#top')} aria-label="Filipe Roberto, voltar ao início">
+      <span aria-hidden="true">FR</span>
+    </a>
+
+    <ul role="list" class="nav-links">
+      {links.map((link) => (
+        <li>
+          <a class="nav-link" href={withBase(`#${link.id}`)} data-section={link.id}>
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <a class="nav-cta" href={withBase('#contact')}>
+      Vamos conversar
+    </a>
+  </nav>
+</header>
+
+<script>
+  // Highlights the link of the section crossing the middle of the viewport.
+  const links = document.querySelectorAll<HTMLAnchorElement>('.nav-link[data-section]');
+  const sections = document.querySelectorAll<HTMLElement>('main section[id]');
+
+  function setActive(id: string): void {
+    for (const link of links) {
+      if (link.dataset.section === id) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    }
+  }
+
+  if (links.length > 0 && sections.length > 0 && 'IntersectionObserver' in window) {
+    const lastSection = sections[sections.length - 1];
+    let sectionAtLine = '';
+    let atPageEnd = false;
+
+    // The last section may be too short to ever reach the line, so it wins at the page end.
+    const update = (): void => setActive(atPageEnd && lastSection ? lastSection.id : sectionAtLine);
+
+    // A thin band at 25% of the viewport height, just below the nav, picks the section.
+    const lineObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) sectionAtLine = entry.target.id;
+        }
+        update();
+      },
+      { rootMargin: '-25% 0px -74% 0px' },
+    );
+    for (const section of sections) lineObserver.observe(section);
+
+    // An empty sentinel at the end of the page tells when the bottom is in view.
+    const sentinel = document.createElement('div');
+    sentinel.setAttribute('aria-hidden', 'true');
+    document.body.append(sentinel);
+    new IntersectionObserver(
+      ([entry]) => {
+        atPageEnd = entry?.isIntersecting ?? false;
+        update();
+      },
+      // The sentinel has no height and sits on the viewport's bottom edge at the very end,
+      // so the observed area extends a few pixels below the viewport to catch it.
+      { rootMargin: '0px 0px 4px 0px' },
+    ).observe(sentinel);
+  }
+</script>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset-block-start: var(--space-s);
+    inset-inline: 0;
+    z-index: var(--z-nav);
+    display: flex;
+    justify-content: center;
+    padding-inline: var(--space-gutter);
+    pointer-events: none; /* only the pill itself takes clicks */
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    max-inline-size: 100%;
+    padding: var(--space-2xs);
+    color: var(--color-paper);
+    background-color: color-mix(in srgb, var(--color-ink) 92%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-paper) 12%, transparent);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-m);
+    pointer-events: auto;
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .nav {
+      background-color: color-mix(in srgb, var(--color-ink) 85%, transparent);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      backdrop-filter: blur(14px) saturate(140%);
+    }
+  }
+
+  .nav a {
+    text-decoration: none;
+    border-radius: var(--radius-pill);
+  }
+
+  .nav-logo {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    line-height: 1;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: var(--space-3xs);
+  }
+
+  .nav-link,
+  .nav-cta {
+    display: block;
+    padding: var(--space-2xs) var(--space-s);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-snug);
+    white-space: nowrap;
+  }
+
+  .nav-link[aria-current='location'] {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .nav-cta {
+    margin-inline-start: var(--space-2xs);
+    background-color: var(--color-highlight);
+    color: var(--color-ink);
+  }
+
+  .nav-cta:hover {
+    background-color: color-mix(in srgb, var(--color-highlight) 65%, var(--color-paper));
+  }
+</style>

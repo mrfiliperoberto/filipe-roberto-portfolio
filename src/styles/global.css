@@ -201,9 +201,13 @@ mark {
   margin-inline: auto;
 }
 
-/* Vertical rhythm between page sections. */
+/*
+ * Vertical rhythm between page sections. Anchor jumps land on the section's
+ * top edge; its top padding keeps the title clear of the fixed nav.
+ */
 .section {
   padding-block: var(--space-section);
+  scroll-margin-block-start: 0;
 }
 
 /* ---------------------------------------------------------- Reduced motion */
