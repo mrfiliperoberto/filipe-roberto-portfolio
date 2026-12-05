@@ -1,8 +1,12 @@
 ---
 /*
- * About section: a manifesto revealed word by word as it scrolls into view.
- * Without JavaScript or with prefers-reduced-motion, the text is simply shown in full.
+ * About section: a manifesto revealed word by word as it scrolls into view, then a short
+ * bio next to a photo. Without JavaScript or with prefers-reduced-motion, the manifesto
+ * is simply shown in full.
  */
+import { Image } from 'astro:assets';
+import portrait from '../assets/images/about/filipe-roberto.jpg';
+
 const manifesto = [
   'Aos 13 anos, troquei a TV da tarde por tutoriais de edição e design no YouTube.',
   'O sonho era ser youtuber. Virou outra coisa: aprender a dar forma a ideias.',
@@ -30,6 +34,31 @@ const manifesto = [
           </span>
         </p>
       ))}
+    </div>
+
+    <div class="about-bio">
+      <div class="about-bio-text">
+        <p class="about-bio-lead">
+          Hoje sou designer e desenvolvedor. Crio identidades visuais, thumbnails e aberturas
+          animadas para canais e marcas, e também construo os sites onde essas marcas vivem.
+        </p>
+        <p>
+          Curso Direito (UNEB) e Marketing Digital (Estácio), faço pós-graduação em Engenharia de
+          Software e falo inglês em nível avançado. Essa mistura me ajuda a entender o negócio por
+          trás de cada projeto, e não apenas a estética.
+        </p>
+      </div>
+
+      <div class="about-photo">
+        <Image
+          src={portrait}
+          alt="Filipe Roberto, de óculos de armação redonda e regata preta, sentado ao ar livre diante de palmeiras, olhando para o lado."
+          widths={[320, 480, portrait.width]}
+          sizes="min(80vw, 22rem)"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
     </div>
   </div>
 </section>
@@ -107,5 +136,58 @@ const manifesto = [
 
   .about-manifesto p {
     text-wrap: balance;
+  }
+
+  /* Bio: photo above the text on phones and tablets, text and photo side by side from 1024px. */
+  .about-bio {
+    display: grid;
+    gap: var(--space-xl);
+    justify-items: center;
+    inline-size: 100%;
+    margin-block-start: var(--space-2xl);
+    text-align: start;
+  }
+
+  @media (min-width: 64rem) {
+    .about-bio {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-3xl);
+    }
+  }
+
+  .about-bio-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    max-inline-size: var(--measure);
+  }
+
+  .about-bio-lead {
+    font-size: var(--text-md);
+    line-height: var(--leading-snug);
+  }
+
+  /* The photo sits in a white frame with the flat ink shadow, like the cards in the hero. */
+  .about-photo {
+    order: -1;
+    inline-size: min(80vw, 22rem);
+    padding: var(--space-2xs);
+    background-color: var(--color-white);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow-hard);
+    rotate: 2deg;
+  }
+
+  @media (min-width: 64rem) {
+    .about-photo {
+      order: 0;
+      inline-size: 22rem;
+    }
+  }
+
+  .about-photo img {
+    inline-size: 100%;
+    border-radius: var(--radius-s);
   }
 </style>
