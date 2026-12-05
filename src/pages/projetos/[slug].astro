@@ -10,6 +10,7 @@ import CaseLayout from '../../layouts/CaseLayout.astro';
 import CaseImage from '../../components/CaseImage.astro';
 import Gallery from '../../components/Gallery.astro';
 import Palette from '../../components/Palette.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
 import { getProjects, type Project } from '../../lib/projects';
 
 export const getStaticPaths = (async () => {
@@ -24,7 +25,7 @@ interface Props {
 const { project } = Astro.props;
 const { Content } = await render(project);
 
-const mdxComponents = { img: CaseImage, Palette, Gallery };
+const mdxComponents = { img: CaseImage, Palette, Gallery, VideoEmbed };
 ---
 
 <CaseLayout project={project}>
