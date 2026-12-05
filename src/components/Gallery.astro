@@ -1,0 +1,372 @@
+---
+/*
+ * <Gallery> for case studies: a grid of images with optional captions, in three variants:
+ *   full   — one image per row, the reading column's width
+ *   half   — two per row (one on narrow phones)
+ *   thirds — three per row, cropped square (logos, icons)
+ *
+ * Each image links to its large version. With JavaScript the link opens a lightbox
+ * (native <dialog>): arrow keys and buttons move between images, Esc or the close button
+ * closes it, focus stays inside while it is open and goes back to the image afterwards.
+ * Without JavaScript the grid stays as is and a click opens the large file.
+ *
+ * Usage in MDX (images are imported at the top of the file):
+ *   import logo from '../../assets/images/projects/x/logo.png';
+ *   <Gallery variant="thirds" caption="Variações" images={[{ src: logo, alt: '…' }]} />
+ */
+import type { ImageMetadata } from 'astro';
+import { getImage, Image } from 'astro:assets';
+
+interface GalleryImage {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+}
+
+interface Props {
+  images: GalleryImage[];
+  variant?: 'full' | 'half' | 'thirds';
+  /** A caption for the whole gallery. */
+  caption?: string;
+}
+
+const { images, variant = 'full', caption } = Astro.props;
+
+// Rendered widths per variant, within the reading column (52.5rem at most, see CaseLayout).
+const sizes = {
+  full: '(min-width: 58rem) 52.5rem, calc(100vw - 2.5rem)',
+  half: '(min-width: 58rem) 26rem, (min-width: 30rem) 50vw, calc(100vw - 2.5rem)',
+  thirds: '(min-width: 58rem) 17.5rem, 33vw',
+}[variant];
+
+// The lightbox shows one large file per image, no wider than the original.
+const items = await Promise.all(
+  images.map(async (image) => ({
+    ...image,
+    large: await getImage({
+      src: image.src,
+      width: Math.min(image.src.width, 2000),
+      format: image.src.format === 'svg' ? 'svg' : 'webp',
+    }),
+  })),
+);
+---
+
+<figure class="gallery" data-variant={variant} data-gallery>
+  <ul class="gallery-grid" role="list">
+    {items.map(({ src, alt, caption: itemCaption, large }, i) => (
+      <li>
+        <figure class="gallery-item">
+          <a
+            class="gallery-link"
+            href={large.src}
+            data-index={i}
+            data-large-src={large.src}
+            data-large-width={large.attributes.width}
+            data-large-height={large.attributes.height}
+            data-alt={alt}
+            data-caption={itemCaption ?? ''}
+          >
+            <Image src={src} alt={alt} sizes={sizes} loading="lazy" />
+          </a>
+          {itemCaption && <figcaption class="gallery-caption">{itemCaption}</figcaption>}
+        </figure>
+      </li>
+    ))}
+  </ul>
+  {caption && <figcaption class="gallery-caption gallery-caption-main">{caption}</figcaption>}
+
+  <dialog class="lightbox" aria-label={caption ?? 'Imagens ampliadas'}>
+    <div class="lightbox-bar">
+      <p class="lightbox-counter" aria-hidden="true"></p>
+      <button type="button" class="lightbox-button" data-action="close" aria-label="Fechar">
+        <span aria-hidden="true">✕</span>
+      </button>
+    </div>
+    <div class="lightbox-stage">
+      <button type="button" class="lightbox-button" data-action="prev" aria-label="Imagem anterior">
+        <span aria-hidden="true">←</span>
+      </button>
+      <img class="lightbox-image" alt="" />
+      <button type="button" class="lightbox-button" data-action="next" aria-label="Próxima imagem">
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+    <p class="lightbox-caption"></p>
+    {/* Announces the position and the image each time it changes. */}
+    <p class="visually-hidden" aria-live="polite" data-lightbox-status></p>
+  </dialog>
+</figure>
+
+<script>
+  for (const gallery of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
+    const dialog = gallery.querySelector<HTMLDialogElement>('.lightbox');
+    const links = [...gallery.querySelectorAll<HTMLAnchorElement>('.gallery-link')];
+    if (!dialog || links.length === 0) continue;
+
+    const image = dialog.querySelector<HTMLImageElement>('.lightbox-image')!;
+    const counter = dialog.querySelector<HTMLElement>('.lightbox-counter')!;
+    const caption = dialog.querySelector<HTMLElement>('.lightbox-caption')!;
+    const status = dialog.querySelector<HTMLElement>('[data-lightbox-status]')!;
+    const single = links.length === 1;
+    dialog.toggleAttribute('data-single', single);
+
+    let current = 0;
+    let opener: HTMLElement | null = null;
+
+    const show = (index: number): void => {
+      current = (index + links.length) % links.length; // wraps around at both ends
+      const link = links[current]!;
+      image.src = link.dataset.largeSrc ?? link.href;
+      image.width = Number(link.dataset.largeWidth);
+      image.height = Number(link.dataset.largeHeight);
+      image.alt = link.dataset.alt ?? '';
+      caption.textContent = link.dataset.caption ?? '';
+      caption.hidden = !link.dataset.caption;
+      counter.textContent = `${current + 1} / ${links.length}`;
+      status.textContent = `Imagem ${current + 1} de ${links.length}: ${image.alt}`;
+    };
+
+    links.forEach((link, i) => {
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        opener = link;
+        show(i);
+        dialog.showModal(); // modal: the rest of the page is inert while it is open
+      });
+    });
+
+    dialog.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      const action = target.closest<HTMLElement>('[data-action]')?.dataset.action;
+      if (action === 'close' || target === dialog) dialog.close(); // the button, or the backdrop
+      if (action === 'prev') show(current - 1);
+      if (action === 'next') show(current + 1);
+    });
+
+    /*
+     * Focus trap: a modal dialog already makes the page inert, but Tab past its last button
+     * would leave for the browser's own toolbar. Instead it cycles through the buttons.
+     */
+    const buttons = [...dialog.querySelectorAll<HTMLButtonElement>('button')];
+    const focusable = (): HTMLButtonElement[] =>
+      buttons.filter((button) => getComputedStyle(button).visibility !== 'hidden');
+
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'Tab') {
+        const list = focusable();
+        const first = list[0];
+        const last = list[list.length - 1];
+        if (event.shiftKey && document.activeElement === first) last?.focus();
+        else if (!event.shiftKey && document.activeElement === last) first?.focus();
+        else return;
+        event.preventDefault();
+        return;
+      }
+      if (event.key === 'ArrowLeft') show(current - 1);
+      else if (event.key === 'ArrowRight') show(current + 1);
+      else return;
+      event.preventDefault();
+    });
+
+    // Esc closes natively; either way, focus goes back to the image that opened it.
+    dialog.addEventListener('close', () => {
+      opener?.focus();
+      status.textContent = '';
+    });
+  }
+</script>
+
+<style>
+  .gallery {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-block: var(--space-s);
+  }
+
+  .gallery-grid {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  @media (min-width: 30rem) {
+    .gallery[data-variant='half'] .gallery-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .gallery[data-variant='thirds'] .gallery-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .gallery-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+
+  .gallery-link {
+    display: block;
+    overflow: hidden;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-m);
+    cursor: zoom-in;
+  }
+
+  /* The image is the link: no highlight behind it, a slight zoom instead. */
+  .gallery-link:hover {
+    background-color: transparent;
+  }
+
+  .gallery-link img {
+    inline-size: 100%;
+    border: 0;
+    border-radius: 0;
+    transition: scale var(--duration-slow) var(--ease-out);
+  }
+
+  .gallery-link:hover img {
+    scale: 1.03;
+  }
+
+  .gallery[data-variant='thirds'] .gallery-link img {
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .gallery-caption {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  /* --------------------------------------------------------------- Lightbox */
+
+  .lightbox {
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100dvh;
+    max-block-size: none;
+    margin: 0;
+    padding: var(--space-s);
+    color: var(--color-paper);
+    background-color: transparent;
+    border: 0;
+    opacity: 0;
+    transition:
+      opacity var(--duration-base) var(--ease-standard),
+      display var(--duration-base) allow-discrete,
+      overlay var(--duration-base) allow-discrete;
+  }
+
+  .lightbox[open] {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-s);
+    opacity: 1;
+  }
+
+  @starting-style {
+    .lightbox[open] {
+      opacity: 0;
+    }
+  }
+
+  .lightbox::backdrop {
+    background-color: color-mix(in srgb, var(--color-ink) 96%, transparent);
+  }
+
+  .lightbox-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .lightbox-counter {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .lightbox-stage {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-s);
+    min-block-size: 0;
+  }
+
+  .lightbox-image {
+    justify-self: center;
+    inline-size: auto;
+    max-inline-size: 100%;
+    block-size: auto;
+    max-block-size: calc(100dvh - 10rem);
+    object-fit: contain;
+    border: 0;
+    border-radius: var(--radius-s);
+  }
+
+  .lightbox-caption {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+  .lightbox-button {
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    font-size: var(--text-md);
+    color: var(--color-paper);
+    background-color: var(--color-ink);
+    border: 2px solid var(--color-paper);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .lightbox-button:hover {
+    background-color: var(--color-highlight);
+    border-color: var(--color-highlight);
+    color: var(--color-on-highlight);
+  }
+
+  /* One image: nothing to move between. */
+  .lightbox[data-single] [data-action='prev'],
+  .lightbox[data-single] [data-action='next'] {
+    visibility: hidden;
+  }
+
+  /* No scrolling the page behind an open lightbox. */
+  :global(html:has(.lightbox[open])) {
+    overflow: hidden;
+  }
+
+  /* Phones: the arrows move under the image so it can use the full width. */
+  @media (max-width: 47.99rem) {
+    .lightbox-stage {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    .lightbox-image {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+
+    [data-action='prev'] {
+      grid-row: 2;
+      justify-self: end;
+    }
+
+    [data-action='next'] {
+      grid-row: 2;
+      justify-self: start;
+    }
+  }
+</style>

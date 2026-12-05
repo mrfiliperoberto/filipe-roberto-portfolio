@@ -8,6 +8,7 @@ import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import CaseLayout from '../../layouts/CaseLayout.astro';
 import CaseImage from '../../components/CaseImage.astro';
+import Gallery from '../../components/Gallery.astro';
 import Palette from '../../components/Palette.astro';
 import { getProjects, type Project } from '../../lib/projects';
 
@@ -23,7 +24,7 @@ interface Props {
 const { project } = Astro.props;
 const { Content } = await render(project);
 
-const mdxComponents = { img: CaseImage, Palette };
+const mdxComponents = { img: CaseImage, Palette, Gallery };
 ---
 
 <CaseLayout project={project}>
