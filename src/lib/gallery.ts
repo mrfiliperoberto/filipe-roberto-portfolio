@@ -17,3 +17,9 @@ export async function getGalleryItems(): Promise<GalleryItem[]> {
   const items = await getCollection('gallery');
   return items.sort((a, b) => a.data.order - b.data.order);
 }
+
+/** The featured pieces (at most limit), for the fan on the home page. */
+export async function getFeaturedGalleryItems(limit = 5): Promise<GalleryItem[]> {
+  const items = await getGalleryItems();
+  return items.filter((item) => item.data.featured).slice(0, limit);
+}

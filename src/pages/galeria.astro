@@ -14,6 +14,7 @@
 import { Image } from 'astro:assets';
 import AiBadge from '../components/AiBadge.astro';
 import Filter from '../components/Filter.astro';
+import GalleryPieceDetails from '../components/GalleryPieceDetails.astro';
 import Lightbox from '../components/Lightbox.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { galleryCategoryLabels, getGalleryItems, type GalleryCategory } from '../lib/gallery';
@@ -52,8 +53,8 @@ const sizes =
       </header>
 
       <ul class="pieces" role="list" data-pieces>
-        {pieces.map(({ id, data, large }) => {
-          const meta = [data.client, data.year].filter(Boolean).join(' · ');
+        {pieces.map((piece) => {
+          const { id, data, large } = piece;
           return (
             <li class="piece" data-category={data.category}>
               <figure class="piece-figure">
@@ -82,19 +83,7 @@ const sizes =
               </figure>
 
               {/* The piece's details, shown in the lightbox. */}
-              <template id={`piece-${id}-details`}>
-                <div class="details">
-                  <p class="details-title">{data.title}</p>
-                  {meta && <p class="details-meta">{meta}</p>}
-                  <p class="details-category">{galleryCategoryLabels[data.category]}</p>
-                  {data.aiAssisted && (
-                    <div class="details-ai">
-                      <AiBadge />
-                      {data.aiNote && <p>{data.aiNote}</p>}
-                    </div>
-                  )}
-                </div>
-              </template>
+              <GalleryPieceDetails item={piece} id={`piece-${id}-details`} />
             </li>
           );
         })}
@@ -255,38 +244,5 @@ const sizes =
     color: var(--color-text-muted);
     text-transform: uppercase;
     letter-spacing: var(--tracking-wide);
-  }
-
-  /* ------------------------------------------------- Details in the lightbox */
-
-  .details {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-3xs);
-  }
-
-  .details-title {
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
-  }
-
-  .details-meta {
-    color: var(--color-paper);
-  }
-
-  .details-category {
-    color: var(--color-muted);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-wide);
-  }
-
-  .details-ai {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-2xs);
-    max-inline-size: 60ch;
-    margin-block-start: var(--space-2xs);
   }
 </style>
