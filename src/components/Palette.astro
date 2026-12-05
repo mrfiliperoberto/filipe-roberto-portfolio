@@ -1,0 +1,162 @@
+---
+/*
+ * <Palette> for case studies: color groups as large swatches, each showing its hex.
+ * Clicking a swatch (or Enter / Space on it) copies the hex; "Copiado!" shows on the swatch
+ * and is announced to screen readers. The hex is drawn in ink or white, whichever contrasts
+ * more with the swatch (computed at build time).
+ *
+ * Usage in MDX:
+ *   <Palette groups={[{ label: 'Principais', colors: ['#1dc167', '#4d4d4e'] }]} />
+ */
+import { textColorOn } from '../lib/color';
+
+interface Props {
+  groups: { label: string; colors: string[] }[];
+}
+
+const { groups } = Astro.props;
+
+// Ids are unique per palette, in case a page has more than one.
+const paletteId = `palette-${Math.random().toString(36).slice(2, 8)}`;
+
+const swatches = groups.map((group, g) => ({
+  label: group.label,
+  labelId: `${paletteId}-${g}`,
+  colors: group.colors.map((color) => {
+    if (!/^#[0-9a-f]{6}$/i.test(color)) {
+      throw new Error(`<Palette>: "${color}" is not a six-digit hex color.`);
+    }
+    return { hex: color.toUpperCase(), text: textColorOn(color) };
+  }),
+}));
+---
+
+<div class="palette" data-palette>
+  {swatches.map(({ label, labelId, colors }) => (
+    <div class="palette-group">
+      <h3 id={labelId} class="palette-label">
+        {label}
+      </h3>
+      <ul class="palette-swatches" role="list" aria-labelledby={labelId}>
+        {colors.map(({ hex, text }) => (
+          <li>
+            <button
+              type="button"
+              class="palette-swatch"
+              style={{ '--swatch': hex, '--swatch-text': `var(--color-${text})` }}
+              data-hex={hex}
+              aria-label={`Copiar ${hex}`}
+            >
+              <span class="palette-hex">{hex}</span>
+              <span class="palette-copied">Copiado!</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+  <p class="visually-hidden" aria-live="polite" data-palette-status></p>
+</div>
+
+<script>
+  for (const palette of document.querySelectorAll<HTMLElement>('[data-palette]')) {
+    const status = palette.querySelector<HTMLElement>('[data-palette-status]');
+    const timers = new WeakMap<HTMLElement, number>();
+
+    palette.addEventListener('click', async (event) => {
+      if (!(event.target instanceof Element)) return;
+      const swatch = event.target.closest<HTMLButtonElement>('.palette-swatch');
+      const hex = swatch?.dataset.hex;
+      if (!swatch || !hex || !status) return;
+
+      try {
+        await navigator.clipboard.writeText(hex);
+      } catch {
+        status.textContent = `Não foi possível copiar ${hex}.`;
+        return;
+      }
+
+      // "Copiado!" on the swatch for a moment; the same news for screen readers.
+      swatch.dataset.copied = '';
+      window.clearTimeout(timers.get(swatch));
+      timers.set(
+        swatch,
+        window.setTimeout(() => delete swatch.dataset.copied, 1600),
+      );
+      status.textContent = '';
+      requestAnimationFrame(() => (status.textContent = `Copiado: ${hex}`)); // re-announce repeats
+    });
+  }
+</script>
+
+<style>
+  .palette {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+    margin-block: var(--space-s);
+  }
+
+  .palette-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .palette-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .palette-swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: var(--space-s);
+  }
+
+  .palette-swatch {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    inline-size: 100%;
+    aspect-ratio: 4 / 3;
+    padding: var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--swatch-text);
+    background-color: var(--swatch);
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-m);
+    cursor: copy;
+    transition: translate var(--duration-fast) var(--ease-standard);
+  }
+
+  .palette-swatch:hover {
+    translate: 0 calc(var(--space-3xs) * -1);
+  }
+
+  /* While "Copiado!" shows, it takes the hex's place. */
+  .palette-copied {
+    position: absolute;
+    inset-inline-start: var(--space-xs);
+    inset-block-end: var(--space-xs);
+    opacity: 0;
+    font-weight: var(--weight-bold);
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .palette-hex {
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .palette-swatch[data-copied] .palette-hex {
+    opacity: 0;
+  }
+
+  .palette-swatch[data-copied] .palette-copied {
+    opacity: 1;
+  }
+</style>

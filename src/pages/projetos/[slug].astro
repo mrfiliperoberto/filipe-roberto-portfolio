@@ -2,11 +2,13 @@
 /*
  * Case study page, one per published project (drafts get no page).
  * The page itself is CaseLayout; images in the MDX body render through CaseImage.
+ * Components listed in mdxComponents can be used in any case's MDX without an import.
  */
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import CaseLayout from '../../layouts/CaseLayout.astro';
 import CaseImage from '../../components/CaseImage.astro';
+import Palette from '../../components/Palette.astro';
 import { getProjects, type Project } from '../../lib/projects';
 
 export const getStaticPaths = (async () => {
@@ -20,8 +22,10 @@ interface Props {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
+
+const mdxComponents = { img: CaseImage, Palette };
 ---
 
 <CaseLayout project={project}>
-  <Content components={{ img: CaseImage }} />
+  <Content components={mdxComponents} />
 </CaseLayout>

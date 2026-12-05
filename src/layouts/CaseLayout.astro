@@ -295,7 +295,8 @@ const pageUrl = new URL(Astro.url.pathname, site).href;
     font-family: var(--font-body);
   }
 
-  .case-body :global(ul) {
+  /* Bulleted lists written in Markdown; component lists (role="list") lay themselves out. */
+  .case-body :global(ul:not([role='list'])) {
     padding-inline-start: var(--space-m);
   }
 
