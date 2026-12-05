@@ -1,0 +1,218 @@
+---
+/*
+ * Contact section on the home page (#contact), on a paper surface: a large title, a short
+ * lead and one button per channel (src/data/contact.ts). The first channel (e-mail) is the
+ * primary button.
+ *
+ * Below the buttons the e-mail address is written out, so it can be read or selected by
+ * hand, with a "Copiar" button for visitors without an e-mail app. The copy button needs
+ * JavaScript and the Clipboard API, so it stays hidden until the script finds them.
+ */
+import { contactChannels, contactEmail } from '../data/contact';
+---
+
+<section id="contact" class="surface-paper section" aria-labelledby="contact-title">
+  <div class="container contact">
+    <h2 id="contact-title" class="contact-title">
+      <span class="contact-line">Vamos</span>
+      <span class="contact-line">
+        <mark>conversar</mark>
+      </span>
+    </h2>
+
+    <p class="contact-lead">Tem um projeto em mente? Escolha o canal que preferir.</p>
+
+    <ul class="contact-channels" role="list">
+      {contactChannels.map((channel, index) => (
+        <li>
+          <a
+            class:list={['button', index === 0 ? 'button-primary' : 'button-secondary']}
+            href={channel.href}
+            target={channel.external ? '_blank' : undefined}
+            rel={channel.external ? 'noopener' : undefined}
+          >
+            {channel.action}
+            {channel.external && <span class="visually-hidden"> (abre em nova aba)</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="contact-email" data-contact-email>
+      <p class="contact-email-text">
+        ou escreva para <span class="contact-email-address">{contactEmail}</span>
+      </p>
+      <button
+        type="button"
+        class="contact-copy"
+        data-email={contactEmail}
+        aria-label={`Copiar o e-mail ${contactEmail}`}
+        hidden
+      >
+        <span class="contact-copy-label">Copiar</span>
+        <span class="contact-copy-done" aria-hidden="true">
+          Copiado!
+        </span>
+      </button>
+      <p class="visually-hidden" aria-live="polite" data-contact-status></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { onPageView } from '../lib/page-lifecycle';
+
+  // Set up again on every page (see page-lifecycle); undone before the page is swapped out.
+  onPageView((signal) => {
+    const block = document.querySelector<HTMLElement>('[data-contact-email]');
+    const button = block?.querySelector<HTMLButtonElement>('.contact-copy');
+    const status = block?.querySelector<HTMLElement>('[data-contact-status]');
+    const email = button?.dataset.email;
+    if (!button || !status || !email || !navigator.clipboard) return;
+
+    button.hidden = false;
+    let timer = 0;
+
+    button.addEventListener(
+      'click',
+      async () => {
+        try {
+          await navigator.clipboard.writeText(email);
+        } catch {
+          status.textContent = 'Não foi possível copiar o e-mail.';
+          return;
+        }
+
+        // "Copiado!" on the button for a moment; the same news for screen readers.
+        button.dataset.copied = '';
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => delete button.dataset.copied, 1600);
+        status.textContent = '';
+        requestAnimationFrame(() => (status.textContent = `E-mail copiado: ${email}`));
+      },
+      { signal },
+    );
+
+    return () => window.clearTimeout(timer);
+  });
+</script>
+
+<style>
+  .contact {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-l);
+    text-align: center;
+  }
+
+  .contact-title {
+    font-size: var(--text-display);
+  }
+
+  /* One line per word, so the break always falls on "Vamos / conversar". */
+  .contact-line {
+    display: block;
+  }
+
+  /* As in the hero: an inline block keeps the highlight exactly one line tall. */
+  .contact-title mark {
+    display: inline-block;
+    padding-block-start: 0.06em;
+  }
+
+  .contact-lead {
+    max-inline-size: 34ch;
+    font-family: var(--font-mono);
+    font-size: var(--text-md);
+    line-height: var(--leading-snug);
+    text-wrap: balance;
+  }
+
+  .contact-channels {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-s);
+  }
+
+  /* Phones: one full-width button per line, easier to tap. */
+  @media (max-width: 30rem) {
+    .contact-channels {
+      flex-direction: column;
+      align-self: stretch;
+    }
+
+    .contact-channels .button {
+      inline-size: 100%;
+    }
+  }
+
+  .contact-email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2xs) var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .contact-email-text {
+    color: var(--color-text-muted);
+  }
+
+  .contact-email-address {
+    color: var(--color-ink);
+    font-weight: var(--weight-bold);
+    overflow-wrap: anywhere;
+  }
+
+  .contact-copy {
+    display: inline-grid;
+    padding: var(--space-3xs) var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-ink);
+    background-color: transparent;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-pill);
+    cursor: copy;
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .contact-copy[hidden] {
+    display: none;
+  }
+
+  .contact-copy:hover {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  /* Both labels share one grid cell, so the button keeps its width when they swap. */
+  .contact-copy-label,
+  .contact-copy-done {
+    grid-area: 1 / 1;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .contact-copy-done,
+  .contact-copy[data-copied] .contact-copy-label {
+    opacity: 0;
+  }
+
+  .contact-copy[data-copied] {
+    background-color: var(--color-highlight);
+    color: var(--color-on-highlight);
+  }
+
+  .contact-copy[data-copied] .contact-copy-done {
+    opacity: 1;
+  }
+</style>

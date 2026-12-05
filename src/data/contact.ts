@@ -7,6 +7,8 @@ export interface ContactChannel {
   label: string;
   /** What the visitor sees: the address, number or handle. */
   value: string;
+  /** Button text: what the link does. */
+  action: string;
   /** Where the link goes. */
   href: string;
   /** Opens in a new tab (external sites, not mailto:). */
@@ -21,17 +23,20 @@ const githubUser = 'mrfiliperoberto';
 export const contactChannels: readonly ContactChannel[] = [
   {
     label: 'E-mail',
+    action: 'Enviar e-mail',
     value: email,
     href: `mailto:${email}`,
   },
   {
     label: 'WhatsApp',
+    action: 'Chamar no WhatsApp',
     value: '+55 75 99172-4231',
     href: `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`,
     external: true,
   },
   {
     label: 'GitHub',
+    action: 'Ver GitHub',
     value: `@${githubUser}`,
     href: `https://github.com/${githubUser}`,
     external: true,
