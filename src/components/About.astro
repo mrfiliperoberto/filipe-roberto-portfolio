@@ -1,0 +1,281 @@
+---
+/*
+ * About section: a manifesto revealed word by word as it scrolls into view, then a short
+ * bio next to a photo. Without JavaScript or with prefers-reduced-motion, the manifesto
+ * is simply shown in full.
+ */
+import { Image } from 'astro:assets';
+import portrait from '../assets/images/about/filipe-roberto.jpg';
+
+const manifesto = [
+  'Aos 13 anos, troquei a TV da tarde por tutoriais de edição e design no YouTube.',
+  'O sonho era ser youtuber. Virou outra coisa: aprender a dar forma a ideias.',
+];
+
+const facts = ['Bahia, Brasil', 'Português e Inglês (C1–C2)', 'Disponível para trabalho remoto'];
+
+const toolGroups = [
+  { title: 'Design', tools: ['Photoshop', 'Canva', 'CapCut Pro', 'Premiere Pro', 'Figma'] },
+  { title: 'Dev', tools: ['Astro', 'TypeScript', 'React', 'Django', 'PHP/Laravel', 'Git'] },
+];
+---
+
+<section id="about" class="surface-paper section about" aria-labelledby="about-title">
+  <div class="container about-content">
+    <h2 id="about-title" class="about-label">
+      Sobre
+    </h2>
+
+    <div class="about-manifesto">
+      {manifesto.map((sentence) => (
+        <p>
+          {/* Screen readers get each sentence once; the word spans are only for the eye. */}
+          <span class="visually-hidden">{sentence}</span>
+          <span aria-hidden="true">
+            {sentence.split(' ').map((word, i) => (
+              <>
+                {i > 0 && ' '}
+                <span class="about-word">{word}</span>
+              </>
+            ))}
+          </span>
+        </p>
+      ))}
+    </div>
+
+    <div class="about-bio">
+      <div class="about-bio-text">
+        <p class="about-bio-lead">
+          Hoje sou designer e desenvolvedor. Crio identidades visuais, thumbnails e aberturas
+          animadas para canais e marcas, e também construo os sites onde essas marcas vivem.
+        </p>
+        <p>
+          Curso Direito (UNEB) e Marketing Digital (Estácio), faço pós-graduação em Engenharia de
+          Software e falo inglês em nível avançado. Essa mistura me ajuda a entender o negócio por
+          trás de cada projeto, e não apenas a estética.
+        </p>
+      </div>
+
+      <div class="about-photo">
+        <Image
+          src={portrait}
+          alt="Filipe Roberto, de óculos de armação redonda e regata preta, sentado ao ar livre diante de palmeiras, olhando para o lado."
+          widths={[320, 480, portrait.width]}
+          sizes="min(80vw, 22rem)"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </div>
+
+    <ul class="about-facts" role="list">
+      {facts.map((fact) => (
+        <li>{fact}</li>
+      ))}
+    </ul>
+
+    <div class="about-tools">
+      {toolGroups.map((group) => (
+        <div class="about-tool-group">
+          <h3 class="about-label">{group.title}</h3>
+          <ul class="about-chips" role="list">
+            {group.tools.map((tool) => (
+              <li class="about-chip">{tool}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const manifesto = document.querySelector<HTMLElement>('.about-manifesto');
+  const motionAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (manifesto && motionAllowed) {
+    // GSAP and ScrollTrigger are only downloaded when motion is allowed.
+    const [{ gsap }, { ScrollTrigger }] = await Promise.all([
+      import('gsap'),
+      import('gsap/ScrollTrigger'),
+    ]);
+    gsap.registerPlugin(ScrollTrigger);
+
+    /*
+     * Words start faint and turn solid one after another, tied to the scroll position:
+     * the reveal starts as the manifesto enters the screen and is complete by the time its
+     * last line passes two thirds of the way up. Scrolling back fades the words again.
+     */
+    gsap.fromTo(
+      manifesto.querySelectorAll('.about-word'),
+      { opacity: 0.15 },
+      {
+        opacity: 1,
+        ease: 'none',
+        stagger: 0.1,
+        scrollTrigger: {
+          trigger: manifesto,
+          start: 'top 85%',
+          end: 'bottom 65%',
+          scrub: 0.5,
+        },
+      },
+    );
+  }
+</script>
+
+<style>
+  .about-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xl);
+    text-align: center;
+  }
+
+  /* A small mono label: the manifesto is the real headline of this section. */
+  .about-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .about-manifesto {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    max-inline-size: 30ch;
+    font-family: var(--font-mono);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  @media (min-width: 48rem) {
+    .about-manifesto {
+      font-size: var(--text-xl);
+    }
+  }
+
+  .about-manifesto p {
+    text-wrap: balance;
+  }
+
+  /* Bio: photo above the text on phones and tablets, text and photo side by side from 1024px. */
+  .about-bio {
+    display: grid;
+    gap: var(--space-xl);
+    justify-items: center;
+    inline-size: 100%;
+    margin-block-start: var(--space-2xl);
+    text-align: start;
+  }
+
+  @media (min-width: 64rem) {
+    .about-bio {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-3xl);
+    }
+  }
+
+  .about-bio-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    max-inline-size: var(--measure);
+  }
+
+  .about-bio-lead {
+    font-size: var(--text-md);
+    line-height: var(--leading-snug);
+  }
+
+  /* The photo sits in a white frame with the flat ink shadow, like the cards in the hero. */
+  .about-photo {
+    order: -1;
+    inline-size: min(80vw, 22rem);
+    padding: var(--space-2xs);
+    background-color: var(--color-white);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow-hard);
+    rotate: 2deg;
+  }
+
+  @media (min-width: 64rem) {
+    .about-photo {
+      order: 0;
+      inline-size: 22rem;
+    }
+  }
+
+  .about-photo img {
+    inline-size: 100%;
+    border-radius: var(--radius-s);
+  }
+
+  /* Quick facts: one strip between two ink rules, separated by dots. */
+  .about-facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2xs) var(--space-s);
+    inline-size: 100%;
+    padding-block: var(--space-m);
+    border-block: 2px solid var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-base);
+    line-height: var(--leading-snug);
+  }
+
+  /* The dot is decoration: the empty alt text keeps screen readers from announcing it. */
+  .about-facts li + li::before {
+    content: '·' / '';
+    margin-inline-end: var(--space-s);
+  }
+
+  /* Until the strip fits on one line (1024px), the facts stack and the dots go. */
+  @media (max-width: 63.99rem) {
+    .about-facts {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .about-facts li + li::before {
+      content: none;
+    }
+  }
+
+  .about-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xl) var(--space-3xl);
+  }
+
+  .about-tool-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .about-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2xs);
+  }
+
+  .about-chip {
+    padding: var(--space-3xs) var(--space-s);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-pill);
+  }
+</style>
