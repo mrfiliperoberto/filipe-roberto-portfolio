@@ -8,8 +8,11 @@
  *   have pieces, and only when there are at least two of them.
  * - Each piece opens the lightbox (Lightbox.astro + src/lib/lightbox.ts) with its details:
  *   title, client · year, category and, for AI-assisted pieces, what the AI did.
+ * - AI-assisted pieces carry the "Feito com IA" badge (AiBadge.astro), on the picture's corner
+ *   and in the lightbox.
  */
 import { Image } from 'astro:assets';
+import AiBadge from '../components/AiBadge.astro';
 import Filter from '../components/Filter.astro';
 import Lightbox from '../components/Lightbox.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -71,6 +74,7 @@ const sizes =
                     loading="lazy"
                   />
                 </a>
+                {data.aiAssisted && <AiBadge class="piece-badge" />}
                 <figcaption class="piece-caption">
                   <span class="piece-title">{data.title}</span>
                   <span class="piece-category">{galleryCategoryLabels[data.category]}</span>
@@ -84,9 +88,10 @@ const sizes =
                   {meta && <p class="details-meta">{meta}</p>}
                   <p class="details-category">{galleryCategoryLabels[data.category]}</p>
                   {data.aiAssisted && (
-                    <p class="details-ai">
-                      Feito com IA{data.aiNote && <span>: {data.aiNote}</span>}
-                    </p>
+                    <div class="details-ai">
+                      <AiBadge />
+                      {data.aiNote && <p>{data.aiNote}</p>}
+                    </div>
                   )}
                 </div>
               </template>
@@ -200,6 +205,7 @@ const sizes =
   }
 
   .piece-figure {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
@@ -226,6 +232,14 @@ const sizes =
   .piece-link:hover img,
   .piece-link:focus-visible img {
     scale: 1.03;
+  }
+
+  /* On the picture's top corner; clicks go through to the link underneath. */
+  .piece-badge {
+    position: absolute;
+    inset-block-start: var(--space-xs);
+    inset-inline-start: var(--space-xs);
+    pointer-events: none;
   }
 
   .piece-caption {
@@ -268,6 +282,11 @@ const sizes =
   }
 
   .details-ai {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2xs);
     max-inline-size: 60ch;
+    margin-block-start: var(--space-2xs);
   }
 </style>
