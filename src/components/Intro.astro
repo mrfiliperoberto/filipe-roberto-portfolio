@@ -17,6 +17,9 @@ import Monogram from './Monogram.astro';
  */}
 <script is:inline>
   (function () {
+    // Only on a full page load: never when arriving from another page of the site
+    // (client-side navigation runs this after the page has finished loading).
+    if (document.readyState !== 'loading') return;
     try {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       if (sessionStorage.getItem('intro-seen')) return;

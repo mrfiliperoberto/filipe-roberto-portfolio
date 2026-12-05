@@ -1,0 +1,23 @@
+---
+/*
+ * Images written in a case study's MDX body (![alt](./file.png)) render through this
+ * component, passed to <Content components={{ img: CaseImage }} />. It is Astro's <Image>
+ * with the global constrained layout (srcset generated at build time), plus `sizes` for
+ * the reading column: without it the browser assumes the image spans the whole viewport
+ * and downloads a far wider file than the column shows.
+ */
+import { Image } from 'astro:assets';
+import type { ComponentProps } from 'astro/types';
+
+type Props = ComponentProps<typeof Image>;
+
+/*
+ * The reading column, as measured: at most 52.5rem (68ch of the body font, see
+ * CaseLayout), otherwise the screen minus the page gutters. Keep the two in step.
+ */
+const CASE_BODY_SIZES = '(min-width: 58rem) 52.5rem, calc(100vw - 2.5rem)';
+
+const props = Astro.props;
+---
+
+<Image sizes={CASE_BODY_SIZES} {...props} />

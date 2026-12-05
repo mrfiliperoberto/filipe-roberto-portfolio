@@ -23,6 +23,14 @@ html {
     interpolate-size: allow-keywords;
     scroll-behavior: smooth;
   }
+
+  /*
+   * Arriving on another page (client-side navigation), the page jumps to its spot at once:
+   * a smooth scroll there would start only after the transition has taken its snapshot.
+   */
+  html[data-astro-transition] {
+    scroll-behavior: auto;
+  }
 }
 
 img,
@@ -69,6 +77,13 @@ ol[role='list'] {
 
 :root {
   --color-text-muted: var(--color-muted-on-light);
+
+  /*
+   * Text on the highlight, and the highlight's hover shade. A case study page swaps the
+   * highlight for the project's accent and sets these to match it.
+   */
+  --color-on-highlight: var(--color-ink);
+  --color-highlight-hover: color-mix(in srgb, var(--color-highlight) 65%, var(--color-paper));
 }
 
 body {
@@ -151,7 +166,7 @@ a {
 
 a:hover {
   background-color: var(--color-highlight);
-  color: var(--color-ink);
+  color: var(--color-on-highlight);
 }
 
 /*
@@ -164,15 +179,15 @@ a:hover {
   box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-ink);
 }
 
-/* Highlighter: always ink text on the highlight color. */
+/* Highlighter: the highlight color with its own text color (ink, unless a case study says otherwise). */
 ::selection {
   background-color: var(--color-highlight);
-  color: var(--color-ink);
+  color: var(--color-on-highlight);
 }
 
 mark {
   background-color: var(--color-highlight);
-  color: var(--color-ink);
+  color: var(--color-on-highlight);
   padding-inline: 0.15em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -214,7 +229,7 @@ mark {
 
 /*
  * Pill-shaped call-to-action links: <a class="button button-primary">.
- * Primary: highlight background with ink text, on any surface.
+ * Primary: highlight background with its text color (ink by default), on any surface.
  * Secondary: an outline in the surface's text color that fills on hover.
  */
 .button {
@@ -237,12 +252,12 @@ mark {
 
 .button-primary {
   background-color: var(--color-highlight);
-  color: var(--color-ink);
+  color: var(--color-on-highlight);
 }
 
 .button-primary:hover {
-  background-color: color-mix(in srgb, var(--color-highlight) 65%, var(--color-paper));
-  color: var(--color-ink);
+  background-color: var(--color-highlight-hover);
+  color: var(--color-on-highlight);
 }
 
 .button-secondary {
@@ -272,6 +287,24 @@ mark {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* -------------------------------------------------------- Page transitions */
+
+/*
+ * A project's cover flies from its card to the case page (and back), between boxes of
+ * different proportions: both pictures fill the moving box, cropped, instead of stretching.
+ */
+.project-cover,
+.case-cover,
+.next-cover {
+  view-transition-class: project-cover;
+}
+
+::view-transition-old(*.project-cover),
+::view-transition-new(*.project-cover) {
+  block-size: 100%;
+  object-fit: cover;
 }
 
 /* ---------------------------------------------------------- Reduced motion */

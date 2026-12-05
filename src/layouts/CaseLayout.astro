@@ -1,0 +1,312 @@
+---
+/*
+ * Case study page: an ink header (category, year, title, summary, facts, tags and links),
+ * a big cover straddling the header and the body, then the case itself on paper.
+ *
+ * Each case wears its project's color: the accent replaces the site's highlight on the
+ * whole page (nav, buttons, links, focus, selection), and the text on it is ink or white,
+ * whichever contrasts more (computed at build time).
+ */
+import { getImage, Image } from 'astro:assets';
+import BaseLayout from './BaseLayout.astro';
+import CaseNext from '../components/CaseNext.astro';
+import type { Project } from '../lib/projects';
+import { textColorOn } from '../lib/color';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  project: Project;
+  /** The project after this one, linked at the bottom of the page. */
+  next?: Project;
+}
+
+const { project, next } = Astro.props;
+const { title, category, client, year, summary, cover, coverAlt, tags, role, accent, links } =
+  project.data;
+
+const categoryLabels = { design: 'Design', dev: 'Dev' } as const;
+
+const facts = [
+  { label: 'Cliente', value: client },
+  { label: 'Ano', value: String(year) },
+  { label: 'Papel', value: role },
+  { label: 'Categoria', value: categoryLabels[category] },
+].filter((fact): fact is { label: string; value: string } => Boolean(fact.value));
+
+const actions = [
+  { label: 'Ver ao vivo', href: links?.live },
+  { label: 'Ver código', href: links?.repo },
+  { label: 'Assistir', href: links?.video },
+].filter((action): action is { label: string; href: string } => Boolean(action.href));
+
+/*
+ * The accent takes the highlight's place. Hovering mixes it towards paper when the text on
+ * it is ink, and towards ink when the text is white, so the text keeps its contrast.
+ * Set on `html:root`: more specific than the tokens' `:root`, which the bundled stylesheet
+ * declares after this inline style.
+ */
+const onAccent = textColorOn(accent);
+const accentVars = [
+  `--color-highlight: ${accent};`,
+  `--color-on-highlight: var(--color-${onAccent});`,
+  `--color-highlight-hover: color-mix(in srgb, ${accent} 65%, var(--color-${onAccent === 'ink' ? 'paper' : 'ink'}));`,
+].join(' ');
+
+// Link previews: the cover as a 1200px JPEG (SVG covers are not accepted by most previews).
+const ogImage =
+  cover.format === 'svg' ? undefined : await getImage({ src: cover, width: 1200, format: 'jpg' });
+const site = Astro.site ?? Astro.url;
+const pageUrl = new URL(Astro.url.pathname, site).href;
+---
+
+<BaseLayout title={title} description={summary}>
+  <Fragment slot="head">
+    <style is:inline set:html={`html:root { ${accentVars} }`} />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={`${title} — Filipe Roberto`} />
+    <meta property="og:description" content={summary} />
+    <meta property="og:url" content={pageUrl} />
+    {ogImage && (
+      <>
+        <meta property="og:image" content={new URL(ogImage.src, site).href} />
+        <meta property="og:image:width" content={String(ogImage.attributes.width)} />
+        <meta property="og:image:height" content={String(ogImage.attributes.height)} />
+        <meta property="og:image:alt" content={coverAlt} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
+  </Fragment>
+
+  <main class="case">
+    <header class="surface-ink case-header">
+      <div class="container case-header-inner">
+        <a class="case-back" href={withBase('#work')}>
+          <span aria-hidden="true">←</span> Voltar aos trabalhos
+        </a>
+
+        <h1 class="case-title">{title}</h1>
+        <p class="case-kicker">
+          <span>{categoryLabels[category]}</span>
+          <span>{year}</span>
+        </p>
+        <p class="case-summary">{summary}</p>
+
+        <dl class="case-facts">
+          {facts.map(({ label, value }) => (
+            <div class="case-fact">
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <ul class="case-tags" role="list" aria-label="Tags">
+          {tags.map((tag) => (
+            <li class="case-tag">{tag}</li>
+          ))}
+        </ul>
+
+        {actions.length > 0 && (
+          <div class="case-actions">
+            {actions.map(({ label, href }) => (
+              <a class="button button-primary" href={href}>
+                {label}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    </header>
+
+    {/* The cover sits on the seam: its top half over the ink header, its bottom half over paper. */}
+    <div class="case-cover-band">
+      <figure class="container case-cover" transition:name={`cover-${project.id}`}>
+        <Image
+          src={cover}
+          alt={coverAlt}
+          widths={[640, 960, 1280, 1920]}
+          sizes="(min-width: 77rem) 72rem, calc(100vw - 2.5rem)"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </figure>
+    </div>
+
+    <div class="surface-paper case-main">
+      <div class="container">
+        <div class="case-body">
+          <slot />
+        </div>
+      </div>
+    </div>
+
+    {next && <CaseNext project={next} />}
+  </main>
+</BaseLayout>
+
+<style>
+  /* ------------------------------------------------------------------ Header */
+
+  .case-header {
+    /* Clears the fixed nav at the top; the bottom leaves room for half the cover. */
+    padding-block: calc(var(--space-section) + var(--space-l)) var(--space-3xl);
+  }
+
+  .case-header-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-m);
+  }
+
+  .case-back {
+    order: -2; /* first on screen, like in the source */
+    margin-block-end: var(--space-l);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .case-title {
+    font-size: var(--text-display);
+  }
+
+  /* Category and year: above the title on screen, after it in reading order. */
+  .case-kicker {
+    order: -1;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .case-kicker span + span::before,
+  .case-fact + .case-fact::before {
+    content: '·' / '';
+    margin-inline: var(--space-xs);
+    color: var(--color-text-muted);
+  }
+
+  .case-summary {
+    max-inline-size: 48ch;
+    font-size: var(--text-md);
+  }
+
+  /* Facts strip: Cliente · Ano · Papel · Categoria, between two thin rules. */
+  .case-facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-self: stretch;
+    row-gap: var(--space-xs);
+    margin-block-start: var(--space-s);
+    padding-block: var(--space-s);
+    border-block: 1px solid color-mix(in srgb, var(--color-paper) 30%, transparent);
+  }
+
+  .case-fact {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .case-fact dt {
+    margin-inline-end: var(--space-2xs);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .case-fact dd {
+    margin: 0;
+    font-weight: var(--weight-medium);
+  }
+
+  .case-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .case-tag {
+    padding: var(--space-3xs) var(--space-s);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+    border: 2px solid currentColor;
+    border-radius: var(--radius-pill);
+  }
+
+  .case-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-block-start: var(--space-s);
+  }
+
+  /* ------------------------------------------------------------------- Cover */
+
+  .case-cover-band {
+    background: linear-gradient(to bottom, var(--color-ink) 50%, var(--color-paper) 50%);
+  }
+
+  .case-cover {
+    overflow: hidden;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-m);
+    box-shadow: 6px 6px 0 var(--color-highlight); /* the hard shadow, in the project's color */
+  }
+
+  .case-cover img {
+    inline-size: 100%;
+  }
+
+  /* -------------------------------------------------------------------- Body */
+
+  .case-main {
+    padding-block: var(--space-3xl) var(--space-section);
+  }
+
+  .case-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    max-inline-size: 68ch;
+    margin-inline: auto;
+  }
+
+  .case-body :global(h2) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-block-start: var(--space-xl);
+    font-size: var(--text-2xl);
+  }
+
+  /* A short stroke in the project's color above each section title. */
+  .case-body :global(h2)::before {
+    content: '';
+    inline-size: var(--space-2xl);
+    block-size: var(--space-2xs);
+    background-color: var(--color-highlight);
+  }
+
+  .case-body :global(h2:first-child) {
+    margin-block-start: 0;
+  }
+
+  .case-body :global(p),
+  .case-body :global(li) {
+    font-family: var(--font-body);
+  }
+
+  /* Bulleted lists written in Markdown; component lists (role="list") lay themselves out. */
+  .case-body :global(ul:not([role='list'])) {
+    padding-inline-start: var(--space-m);
+  }
+
+  .case-body :global(img) {
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-m);
+  }
+</style>

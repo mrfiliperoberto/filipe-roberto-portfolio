@@ -62,11 +62,15 @@ const filters = [
 </section>
 
 <script>
-  const filter = document.querySelector<HTMLElement>('.projects-filter');
-  const grid = document.querySelector<HTMLElement>('.projects-grid');
-  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+  import { onPageView } from '../lib/page-lifecycle';
 
-  if (filter && grid && status) {
+  // Set up again on every page (see page-lifecycle); undone before the page is swapped out.
+  onPageView((signal) => {
+    const filter = document.querySelector<HTMLElement>('.projects-filter');
+    const grid = document.querySelector<HTMLElement>('.projects-grid');
+    const status = document.querySelector<HTMLElement>('[data-filter-status]');
+    if (!filter || !grid || !status) return;
+
     const buttons = [...filter.querySelectorAll<HTMLButtonElement>('[data-filter]')];
     const items = [...grid.querySelectorAll<HTMLElement>('.project-item')];
     const motionAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -95,50 +99,62 @@ const filters = [
     };
 
     for (const button of buttons) {
-      button.addEventListener('click', async () => {
-        if (button.getAttribute('aria-pressed') === 'true') return;
-        const value = button.dataset.filter ?? 'all';
-        buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      button.addEventListener(
+        'click',
+        async () => {
+          if (button.getAttribute('aria-pressed') === 'true') return;
+          const value = button.dataset.filter ?? 'all';
+          buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
 
-        const gsapFlip = flip && (await flip.catch(() => null));
-        if (gsapFlip) {
-          const { gsap, Flip } = gsapFlip;
-          // Start from wherever a running change left things, then finish it off.
-          const state = Flip.getState(items);
-          Flip.killFlipsOf(items);
-          gsap.killTweensOf(grid);
-          const from = grid.offsetHeight;
-          grid.style.height = '';
-          show(value);
-          const to = grid.offsetHeight;
-          /*
-           * The cards are positioned absolutely while they move, which would collapse the
-           * grid and pull the next section up behind them: its height is animated instead.
-           */
-          gsap.fromTo(
-            grid,
-            { height: from },
-            { height: to, duration: 0.5, ease: 'power2.inOut', clearProps: 'height' },
-          );
-          Flip.from(state, {
-            duration: 0.5,
-            ease: 'power2.inOut',
-            absolute: true,
-            onEnter: (entering) =>
-              gsap.fromTo(
-                entering,
-                { opacity: 0, scale: 0.94 },
-                { opacity: 1, scale: 1, duration: 0.4 },
-              ),
-            onLeave: (leaving) => gsap.to(leaving, { opacity: 0, scale: 0.94, duration: 0.3 }),
-          });
-        } else {
-          show(value);
-        }
-        status.textContent = describe(value, button);
-      });
+          const gsapFlip = flip && (await flip.catch(() => null));
+          if (gsapFlip) {
+            const { gsap, Flip } = gsapFlip;
+            // Start from wherever a running change left things, then finish it off.
+            const state = Flip.getState(items);
+            Flip.killFlipsOf(items);
+            gsap.killTweensOf(grid);
+            const from = grid.offsetHeight;
+            grid.style.height = '';
+            show(value);
+            const to = grid.offsetHeight;
+            /*
+             * The cards are positioned absolutely while they move, which would collapse the
+             * grid and pull the next section up behind them: its height is animated instead.
+             */
+            gsap.fromTo(
+              grid,
+              { height: from },
+              { height: to, duration: 0.5, ease: 'power2.inOut', clearProps: 'height' },
+            );
+            Flip.from(state, {
+              duration: 0.5,
+              ease: 'power2.inOut',
+              absolute: true,
+              onEnter: (entering) =>
+                gsap.fromTo(
+                  entering,
+                  { opacity: 0, scale: 0.94 },
+                  { opacity: 1, scale: 1, duration: 0.4 },
+                ),
+              onLeave: (leaving) => gsap.to(leaving, { opacity: 0, scale: 0.94, duration: 0.3 }),
+            });
+          } else {
+            show(value);
+          }
+          status.textContent = describe(value, button);
+        },
+        { signal },
+      );
     }
-  }
+
+    // A filter change still moving when the page is left: stop it.
+    return () => {
+      void flip?.then(({ gsap, Flip }) => {
+        Flip.killFlipsOf(items);
+        gsap.killTweensOf(grid);
+      });
+    };
+  });
 </script>
 
 <style>
@@ -175,7 +191,7 @@ const filters = [
 
   .projects-filter-button:hover {
     background-color: var(--color-highlight);
-    color: var(--color-ink);
+    color: var(--color-on-highlight);
   }
 
   /* The current filter: filled with ink. */

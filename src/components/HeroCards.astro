@@ -119,11 +119,13 @@ const vars = (prefix: string, spot?: Spot) =>
     >
       <div class="hero-card-motion">
         <div class="hero-card-frame">
+          {/* One 360px file is already sharp for these small cards: opt out of the responsive default. */}
           <Picture
             src={card.src}
             alt={card.alt}
             formats={['avif', 'webp']}
             width={360}
+            layout="none"
             loading={card.sm ? 'eager' : 'lazy'}
             decoding="async"
           />

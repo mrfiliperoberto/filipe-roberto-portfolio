@@ -1,11 +1,12 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import Intro from '../components/Intro.astro';
 import Nav from '../components/Nav.astro';
 import { withBase } from '../lib/paths';
 
 interface Props {
-  /** Page title. Rendered as "Title | Filipe Roberto"; omit on the home page. */
+  /** Page title. Rendered as "Title — Filipe Roberto"; omit on the home page. */
   title?: string;
   /** Meta description for search engines and link previews. */
   description?: string;
@@ -21,7 +22,7 @@ const DEFAULT_DESCRIPTION =
 
 const { title, description = DEFAULT_DESCRIPTION, lang = 'pt-BR', intro = false } = Astro.props;
 
-const pageTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
+const pageTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
 ---
 
 <!doctype html>
@@ -35,6 +36,8 @@ const pageTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="icon" href={withBase('/favicon.ico')} />
     <meta name="generator" content={Astro.generator} />
+    {/* Navigation between pages without a full reload, animated with view transitions. */}
+    <ClientRouter />
     <slot name="head" />
   </head>
   <body>

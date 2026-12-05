@@ -1,0 +1,208 @@
+---
+/*
+ * Footer of a case study: a large card for the next project (in the grid's order, wrapping
+ * from the last one back to the first) and a link back to the work grid.
+ * Like the grid's cards, the title is the only link and stretches over the whole card.
+ * The card wears the next project's color, a preview of the page it leads to.
+ */
+import { Image } from 'astro:assets';
+import type { Project } from '../lib/projects';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { title, category, year, cover, accent } = project.data;
+
+const categoryLabels = { design: 'Design', dev: 'Dev' } as const;
+---
+
+<nav class="surface-ink case-next" aria-label="Mais projetos">
+  <div class="container case-next-inner">
+    <article class="next-card" style={{ '--accent': accent }}>
+      <div class="next-text">
+        <h2 class="next-title">
+          <a class="next-link" href={withBase(`projetos/${project.id}/`)}>
+            <span class="visually-hidden">Próximo projeto: </span>
+            {title}
+          </a>
+          <span class="next-arrow" aria-hidden="true">
+            →
+          </span>
+        </h2>
+        <p class="next-label" aria-hidden="true">
+          Próximo projeto
+        </p>
+        <p class="next-meta">
+          <span>{categoryLabels[category]}</span>
+          <span>{year}</span>
+        </p>
+      </div>
+
+      <div class="next-cover" transition:name={`cover-${project.id}`}>
+        {/* Decorative: the link already names the project. */}
+        <Image
+          src={cover}
+          alt=""
+          widths={[400, 640, 960, 1280]}
+          sizes="(min-width: 77rem) 36rem, (min-width: 48rem) 50vw, calc(100vw - 2.5rem)"
+          loading="lazy"
+        />
+      </div>
+    </article>
+
+    <a class="next-back" href={withBase('#work')}>
+      <span aria-hidden="true">←</span> Voltar aos trabalhos
+    </a>
+  </div>
+</nav>
+
+<style>
+  .case-next {
+    padding-block: var(--space-section);
+  }
+
+  .case-next-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xl);
+  }
+
+  /* ------------------------------------------------------------------ Card */
+
+  .next-card {
+    --color-text-muted: var(--color-muted-on-light);
+
+    position: relative;
+    display: grid;
+    align-self: stretch;
+    overflow: hidden;
+    color: var(--color-ink);
+    background-color: var(--color-white);
+    border: 2px solid var(--color-white);
+    border-radius: var(--radius-m);
+    box-shadow: 6px 6px 0 var(--accent); /* the hard shadow, in the next project's color */
+  }
+
+  @media (min-width: 48rem) {
+    .next-card {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .next-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--space-xs);
+    padding: var(--space-l);
+  }
+
+  /* Label and meta above the title on screen; the title comes first in reading order. */
+  .next-label {
+    order: -2;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .next-meta {
+    order: -1;
+    margin-block-end: var(--space-s);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .next-meta span + span::before {
+    content: ' · ' / '';
+  }
+
+  .next-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs);
+    font-size: var(--text-2xl);
+  }
+
+  .next-arrow {
+    transition: translate var(--duration-base) var(--ease-out);
+  }
+
+  /* The whole card is the link's hit area. */
+  .next-link {
+    text-decoration: none;
+  }
+
+  .next-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .next-link:hover {
+    background-color: transparent;
+  }
+
+  /* Keyboard focus rings the whole card instead of the title text. */
+  .next-link:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .next-card:has(.next-link:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--color-highlight);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* ----------------------------------------------------------------- Cover */
+
+  .next-cover {
+    position: relative;
+    order: -3; /* on phones, the cover comes first on screen */
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+
+  @media (min-width: 48rem) {
+    .next-cover {
+      order: 0;
+      aspect-ratio: auto;
+      min-block-size: 18rem;
+    }
+  }
+
+  .next-cover img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: scale var(--duration-slow) var(--ease-out);
+  }
+
+  .next-card:hover .next-cover img,
+  .next-card:has(.next-link:focus-visible) .next-cover img {
+    scale: 1.05;
+  }
+
+  .next-card:hover .next-arrow,
+  .next-card:has(.next-link:focus-visible) .next-arrow {
+    translate: var(--space-2xs) 0;
+  }
+
+  /* ------------------------------------------------------------------ Back */
+
+  .next-back {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+</style>

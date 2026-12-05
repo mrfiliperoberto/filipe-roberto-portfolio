@@ -158,12 +158,12 @@ The services live in [`src/data/services.ts`](src/data/services.ts), a typed lis
 
 ## Projects
 
-Each project is a Markdown file in [`src/content/projects/`](src/content/projects/), part of the `projects` content collection defined in [`src/content.config.ts`](src/content.config.ts). The file name is the project's slug: `formacao-tatica.md` becomes `/projetos/formacao-tatica/`.
+Each project is an MDX file (Markdown with components) in [`src/content/projects/`](src/content/projects/), part of the `projects` content collection defined in [`src/content.config.ts`](src/content.config.ts). Plain `.md` files work too, for projects without components (drafts use them). The file name is the project's slug: `formacao-tatica.mdx` becomes `/projetos/formacao-tatica/`.
 
 ### Adding a project
 
 1. Put its images in `src/assets/images/projects/<slug>/`, with lowercase names and no accents or spaces (images already in `src/assets/images/hero/` can be referenced from there instead of copied).
-2. Create `src/content/projects/<slug>.md`:
+2. Create `src/content/projects/<slug>.mdx`:
 
 ```md
 ---
@@ -193,6 +193,8 @@ Texto do case em Markdown. Imagens com caminho relativo são otimizadas no build
 ![Descrição da imagem.](../../assets/images/projects/<slug>/peca.png)
 ```
 
+The body can also use the case study components; see [Case study pages](#case-study-pages).
+
 The schema checks every field when the site builds: a missing cover, an unknown category, a malformed color or link stops the build with a message naming the field.
 
 ### Work grid
@@ -213,7 +215,81 @@ All / Design / Dev buttons above the grid, with `aria-pressed`; each change is a
 
 ### Case study pages
 
-[`src/pages/projetos/[slug].astro`](src/pages/projetos/[slug].astro) generates one page per published project: category, title, summary, client and year, tags, cover, the Markdown body and a link back to the work grid. This is a simple version; the full case study layout is the next stage.
+[`src/pages/projetos/[slug].astro`](src/pages/projetos/[slug].astro) generates one page per published project, laid out by [`CaseLayout.astro`](src/layouts/CaseLayout.astro):
+
+- **Header** on ink: category and year, the title, the summary, a strip with client, year, role and category, the tags, and buttons for the project's links ("Ver ao vivo", "Ver código", "Assistir").
+- **Cover**, large, straddling the header and the body.
+- **Body** on paper, in a reading column of about 68 characters. Each `##` heading gets a short stroke in the project's color.
+- **Next project:** [`CaseNext.astro`](src/components/CaseNext.astro) closes the page with a large card for the next project in the grid's order (the last one leads back to the first) and a link back to the work grid.
+- **SEO:** the page title is "Project — Filipe Roberto", the description is the summary, and link previews (`og:image`) use the cover.
+
+#### The project's color
+
+Each case wears its `accent` color: on its page it replaces the highlight everywhere (nav, buttons, links, focus ring, text selection). The text on it is ink or white, whichever has the higher WCAG contrast, computed at build time by `textColorOn()` in [`src/lib/color.ts`](src/lib/color.ts), so any accent stays readable.
+
+#### Components for MDX
+
+The case body can use these components without importing them. Images passed to them are imported at the top of the `.mdx` file:
+
+```mdx
+import logo from '../../assets/images/projects/<slug>/logo.png';
+import variation from '../../assets/images/projects/<slug>/logo-variacao.png';
+import frame from '../../assets/images/projects/<slug>/abertura-frame.png';
+
+## Cores
+
+<Palette groups={[{ label: 'Principais', colors: ['#1dc167', '#4d4d4e'] }]} />
+
+## Logotipo
+
+<Gallery
+  variant="half"
+  caption="Logo e variação"
+  images={[
+    { src: logo, alt: 'Descrição do logo.' },
+    { src: variation, alt: 'Descrição da variação.', caption: 'Variação em fundo escuro' },
+  ]}
+/>
+
+## Abertura
+
+<VideoEmbed
+  url="https://drive.google.com/file/d/<id>/view"
+  title="Abertura do canal"
+  poster={frame}
+/>
+```
+
+- [`<Palette>`](src/components/Palette.astro) shows groups of color swatches. Clicking a swatch copies its hex code (Clipboard API); "Copiado!" appears on it and is announced to screen readers. The text on each swatch is ink or white by contrast.
+- [`<Gallery>`](src/components/Gallery.astro) lays images out as `full` (one per row), `half` (two per row, one on phones) or `thirds` (three per row, cropped square), with optional captions per image and for the whole gallery. Clicking an image opens a lightbox (native `<dialog>`): arrow keys or buttons move between images, Esc or the close button closes it, focus stays inside while it is open and returns to the image afterwards, and a counter shows the position ("2 / 4"). Without JavaScript the grid stays and each image links to its large file.
+- [`<VideoEmbed>`](src/components/VideoEmbed.astro) shows a poster with a play button and loads the player only when clicked, so the page downloads nothing from the video host until then. It accepts YouTube links (embedded from `youtube-nocookie.com`) and Google Drive file links. `title` names the player for screen readers. Without JavaScript the poster links to the video's page.
+
+Plain Markdown images (`![alt](path)`) in the body are served in several widths sized to the reading column, through [`CaseImage.astro`](src/components/CaseImage.astro).
+
+## Page transitions
+
+Moving between the home page and the case studies does not reload the page: Astro's `<ClientRouter />` (in [`BaseLayout.astro`](src/layouts/BaseLayout.astro)) swaps it with the View Transitions API. A project's cover flies from its card in the grid to the case's cover and back, through matching `transition:name` values (`cover-<slug>`).
+
+- The intro and the hero's entrance play only on a full page load, never when arriving from another page of the site.
+- With `prefers-reduced-motion`, pages change instantly, without animation.
+
+**Scripts must set up again on each page.** With client-side navigation a component's script runs once per visit while the page under it changes. Wrap page code in `onPageView()` from [`src/lib/page-lifecycle.ts`](src/lib/page-lifecycle.ts): it runs for the current page and for each page swapped in later, and what it returns undoes the setup before the page is swapped out.
+
+```ts
+import { onPageView } from '../lib/page-lifecycle';
+
+onPageView(async (signal) => {
+  // Listeners on window or document: pass the signal and they are removed with the page.
+  window.addEventListener('scroll', onScroll, { passive: true, signal });
+
+  const { gsap } = await import('gsap');
+  if (signal.aborted) return; // the page was left while GSAP was loading
+  const context = gsap.context(() => {
+    // tweens and ScrollTriggers for this page
+  });
+  return () => context.revert();
+});
+```
 
 ## Roadmap
 
@@ -224,7 +300,7 @@ All / Design / Dev buttons above the grid, with `aria-pressed`; each change is a
 - [x] About
 - [x] Services
 - [x] Projects
-- [ ] Case study pages
+- [x] Case study pages
 - [ ] Gallery
 - [ ] Contact
 - [ ] English version

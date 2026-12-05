@@ -35,7 +35,7 @@ const sizes = featured
   style={{ '--accent': accent }}
   aria-labelledby={titleId}
 >
-  <div class="project-cover">
+  <div class="project-cover" transition:name={`cover-${project.id}`}>
     {/* Decorative here: the link already names the project; the case page describes it. */}
     <Image src={cover} alt="" widths={[400, 640, 960, 1280]} sizes={sizes} loading="lazy" />
   </div>
