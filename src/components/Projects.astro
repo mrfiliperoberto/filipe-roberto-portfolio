@@ -1,0 +1,55 @@
+---
+/*
+ * Work section: every published project (drafts left out), in `order`, as a mosaic.
+ * Phones: one column. From 48rem: two columns. From 64rem: three, and featured projects
+ * span two of them; `dense` lets smaller cards fill the gaps a wide card leaves behind.
+ */
+import { getProjects } from '../lib/projects';
+import ProjectCard from './ProjectCard.astro';
+
+const projects = await getProjects();
+---
+
+<section id="work" class="surface-paper section" aria-labelledby="work-title">
+  <div class="container">
+    <h2 id="work-title">Trabalhos</h2>
+
+    <ul class="projects-grid" role="list">
+      {projects.map((project) => (
+        <li
+          class="project-item"
+          class:list={{ 'is-featured': project.data.featured }}
+          data-category={project.data.category}
+        >
+          <ProjectCard project={project} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .projects-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-l);
+    margin-block-start: var(--space-xl);
+  }
+
+  @media (min-width: 48rem) {
+    .projects-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .projects-grid {
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-flow: dense;
+    }
+
+    .project-item.is-featured {
+      grid-column: span 2;
+    }
+  }
+</style>
