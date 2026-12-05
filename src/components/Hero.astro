@@ -28,10 +28,10 @@ import HeroCards from './HeroCards.astro';
     </p>
 
     <div class="hero-actions">
-      <a class="hero-button hero-button-primary" href={withBase('#work')}>
+      <a class="button button-primary" href={withBase('#work')}>
         Ver trabalhos
       </a>
-      <a class="hero-button hero-button-secondary" href={withBase('#contact')}>
+      <a class="button button-secondary" href={withBase('#contact')}>
         Vamos conversar
       </a>
     </div>
@@ -284,43 +284,5 @@ import HeroCards from './HeroCards.astro';
     flex-wrap: wrap;
     justify-content: center;
     gap: var(--space-xs);
-  }
-
-  .hero-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-block-size: 3rem;
-    padding: var(--space-xs) var(--space-m);
-    font-size: var(--text-base);
-    font-weight: var(--weight-medium);
-    line-height: var(--leading-snug);
-    text-decoration: none;
-    border: 2px solid transparent;
-    border-radius: var(--radius-pill);
-    transition:
-      background-color var(--duration-fast) var(--ease-standard),
-      border-color var(--duration-fast) var(--ease-standard),
-      color var(--duration-fast) var(--ease-standard);
-  }
-
-  .hero-button-primary {
-    background-color: var(--color-highlight);
-    color: var(--color-ink);
-  }
-
-  .hero-button-primary:hover {
-    background-color: color-mix(in srgb, var(--color-highlight) 65%, var(--color-paper));
-  }
-
-  .hero-button-secondary {
-    border-color: var(--color-paper);
-    color: var(--color-paper);
-  }
-
-  /* The secondary button fills with paper instead of the global highlight hover. */
-  .hero-button-secondary:hover {
-    background-color: var(--color-paper);
-    color: var(--color-ink);
   }
 </style>

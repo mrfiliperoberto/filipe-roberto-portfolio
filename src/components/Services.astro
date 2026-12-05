@@ -72,7 +72,7 @@ const dip = (i: number): number => {
 
   <div class="container services-cta">
     <p class="services-cta-text">Tem um projeto em mente?</p>
-    <a class="services-cta-button" href={withBase('#contact')}>
+    <a class="button button-primary" href={withBase('#contact')}>
       Vamos conversar
     </a>
   </div>
@@ -310,28 +310,6 @@ const dip = (i: number): number => {
     font-family: var(--font-mono);
     font-size: var(--text-lg);
     line-height: var(--leading-snug);
-  }
-
-  /* Same look as the hero's primary button. */
-  .services-cta-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-block-size: 3rem;
-    padding: var(--space-xs) var(--space-m);
-    font-size: var(--text-base);
-    font-weight: var(--weight-medium);
-    line-height: var(--leading-snug);
-    text-decoration: none;
-    color: var(--color-ink);
-    background-color: var(--color-highlight);
-    border-radius: var(--radius-pill);
-    transition: background-color var(--duration-fast) var(--ease-standard);
-  }
-
-  .services-cta-button:hover {
-    color: var(--color-ink);
-    background-color: color-mix(in srgb, var(--color-highlight) 65%, var(--color-paper));
   }
 
   /* From here all five cards fit on screen: no scrolling, no hint. */
