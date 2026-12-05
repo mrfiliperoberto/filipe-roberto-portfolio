@@ -14,8 +14,9 @@
  *   <Gallery variant="thirds" caption="Variações" images={[{ src: logo, alt: '…' }]} />
  */
 import type { ImageMetadata } from 'astro';
-import { getImage, Image } from 'astro:assets';
+import { Image } from 'astro:assets';
 import Lightbox from './Lightbox.astro';
+import { getLightboxImage } from '../lib/lightbox-image';
 
 interface GalleryImage {
   src: ImageMetadata;
@@ -39,16 +40,9 @@ const sizes = {
   thirds: '(min-width: 58rem) 17.5rem, 33vw',
 }[variant];
 
-// The lightbox shows one large file per image, no wider than the original.
+// The lightbox shows one large file per image.
 const items = await Promise.all(
-  images.map(async (image) => ({
-    ...image,
-    large: await getImage({
-      src: image.src,
-      width: Math.min(image.src.width, 2000),
-      format: image.src.format === 'svg' ? 'svg' : 'webp',
-    }),
-  })),
+  images.map(async (image) => ({ ...image, large: await getLightboxImage(image.src) })),
 );
 ---
 
@@ -62,8 +56,8 @@ const items = await Promise.all(
             href={large.src}
             data-index={i}
             data-large-src={large.src}
-            data-large-width={large.attributes.width}
-            data-large-height={large.attributes.height}
+            data-large-width={large.width}
+            data-large-height={large.height}
             data-alt={alt}
             data-caption={itemCaption ?? ''}
           >

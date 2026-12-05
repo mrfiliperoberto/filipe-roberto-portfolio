@@ -4,11 +4,13 @@
  * Each opener is a link to the image's large file that carries its details:
  *   data-large-src, data-large-width, data-large-height — the large file shown
  *   data-alt                                             — its alternative text
- *   data-caption                                         — optional caption
+ *   data-caption                                         — optional caption, as text
+ *   data-details                                         — or the id of a <template> whose
+ *                                                          content becomes the caption
  * A click on a link opens the dialog on that image. Arrow keys and buttons move between the
  * images (wrapping around), Esc, the close button or the backdrop close it, Tab stays inside
- * while it is open, and focus goes back to the link afterwards. Without JavaScript the links
- * simply open the large files.
+ * while it is open, and focus goes back to the link afterwards. Links inside a hidden element
+ * (e.g. filtered out) are skipped. Without JavaScript the links simply open the large files.
  */
 
 export function setupLightbox(
@@ -22,32 +24,40 @@ export function setupLightbox(
   const counter = dialog.querySelector<HTMLElement>('.lightbox-counter')!;
   const caption = dialog.querySelector<HTMLElement>('.lightbox-caption')!;
   const status = dialog.querySelector<HTMLElement>('[data-lightbox-status]')!;
-  dialog.toggleAttribute('data-single', links.length === 1); // nothing to move between
 
+  // The images the lightbox moves between: those not hidden when it opens.
+  let list = links;
   let current = 0;
   let opener: HTMLElement | null = null;
 
   const show = (index: number): void => {
-    current = (index + links.length) % links.length; // wraps around at both ends
-    const link = links[current]!;
+    current = (index + list.length) % list.length; // wraps around at both ends
+    const link = list[current]!;
     image.src = link.dataset.largeSrc ?? link.href;
     image.width = Number(link.dataset.largeWidth);
     image.height = Number(link.dataset.largeHeight);
     image.alt = link.dataset.alt ?? '';
-    caption.textContent = link.dataset.caption ?? '';
-    caption.hidden = !link.dataset.caption;
-    counter.textContent = `${current + 1} / ${links.length}`;
-    status.textContent = `Imagem ${current + 1} de ${links.length}: ${image.alt}`;
+    const details = link.dataset.details ? document.getElementById(link.dataset.details) : null;
+    if (details instanceof HTMLTemplateElement) {
+      caption.replaceChildren(details.content.cloneNode(true));
+    } else {
+      caption.textContent = link.dataset.caption ?? '';
+    }
+    caption.hidden = !caption.textContent?.trim();
+    counter.textContent = `${current + 1} / ${list.length}`;
+    status.textContent = `Imagem ${current + 1} de ${list.length}: ${image.alt}`;
   };
 
-  links.forEach((link, i) => {
+  links.forEach((link) => {
     link.setAttribute('aria-haspopup', 'dialog');
     link.addEventListener(
       'click',
       (event) => {
         event.preventDefault();
         opener = link;
-        show(i);
+        list = links.filter((other) => !other.closest('[hidden]'));
+        dialog.toggleAttribute('data-single', list.length === 1); // nothing to move between
+        show(list.indexOf(link));
         dialog.showModal(); // modal: the rest of the page is inert while it is open
       },
       { signal },
