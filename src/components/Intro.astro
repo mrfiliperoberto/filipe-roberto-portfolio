@@ -6,6 +6,7 @@
  * - Plays once per browser session, never with prefers-reduced-motion, never without JS.
  * - The page is fully rendered underneath; the overlay is aria-hidden.
  * - Any click, key press or wheel skips it.
+ * - When it is gone it fires `intro:done` on window.
  */
 import Monogram from './Monogram.astro';
 ---
@@ -47,6 +48,8 @@ import Monogram from './Monogram.astro';
     const finish = (): void => {
       overlay.remove();
       delete root.dataset.intro;
+      // Lets the page start its own entrance (e.g. the hero) once the intro is gone.
+      window.dispatchEvent(new Event('intro:done'));
     };
 
     // GSAP is only downloaded when the intro actually plays.

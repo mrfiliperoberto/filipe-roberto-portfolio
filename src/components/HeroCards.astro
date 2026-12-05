@@ -117,14 +117,18 @@ const vars = (prefix: string, spot?: Spot) =>
       data-phone={card.sm ? 'show' : 'hide'}
       style={{ ...vars('sm', card.sm), ...vars('md', card.md), ...vars('lg', card.lg) }}
     >
-      <Picture
-        src={card.src}
-        alt={card.alt}
-        formats={['avif', 'webp']}
-        width={360}
-        loading={card.sm ? 'eager' : 'lazy'}
-        decoding="async"
-      />
+      <div class="hero-card-motion">
+        <div class="hero-card-frame">
+          <Picture
+            src={card.src}
+            alt={card.alt}
+            formats={['avif', 'webp']}
+            width={360}
+            loading={card.sm ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        </div>
+      </div>
     </div>
   ))}
 </div>
@@ -150,6 +154,15 @@ const vars = (prefix: string, spot?: Spot) =>
     inset-block-start: var(--y);
     inline-size: var(--w);
     translate: -50% -50%;
+  }
+
+  /*
+   * Three layers, so motion never fights the layout:
+   * - .hero-card places and centres the card (CSS only);
+   * - .hero-card-motion is left to the hero script (entrance and parallax);
+   * - .hero-card-frame holds the rotation and the look.
+   */
+  .hero-card-frame {
     rotate: var(--r);
     padding: var(--space-3xs);
     background-color: var(--color-white);
@@ -159,7 +172,7 @@ const vars = (prefix: string, spot?: Spot) =>
       color-mix(in srgb, var(--color-paper) 14%, transparent);
   }
 
-  .hero-card :global(img) {
+  .hero-card-frame :global(img) {
     inline-size: 100%;
     block-size: auto;
     border-radius: var(--radius-s);

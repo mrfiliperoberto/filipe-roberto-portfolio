@@ -3,6 +3,17 @@ import { withBase } from '../lib/paths';
 import HeroCards from './HeroCards.astro';
 ---
 
+{/*
+ * Runs before the hero paints: with JavaScript and motion allowed, the cards and the tagline
+ * start hidden so the entrance can reveal them. Without JavaScript this never runs and the
+ * final layout shows as is; with reduced motion everything stays static.
+ */}
+<script is:inline>
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.dataset.hero = 'enter';
+  }
+</script>
+
 <section id="hero" class="surface-ink section hero" aria-labelledby="hero-title">
   <div class="container hero-content">
     <h1 id="hero-title" class="hero-title">
@@ -28,6 +39,153 @@ import HeroCards from './HeroCards.astro';
 
   <HeroCards />
 </section>
+
+<script>
+  const root = document.documentElement;
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const tagline = document.querySelector<HTMLElement>('.hero-tagline');
+
+  if (hero && tagline && root.dataset.hero === 'enter') {
+    // GSAP is only downloaded when motion is allowed (shared with the intro).
+    const { gsap } = await import('gsap');
+
+    const cards = [...hero.querySelectorAll<HTMLElement>('.hero-card')];
+    // Entrance and parallax only touch this layer, which has no CSS transforms of its own.
+    const motions = cards.map((card) => card.querySelector<HTMLElement>('.hero-card-motion')!);
+
+    // The CSS failsafe already revealed everything (GSAP took too long): skip the entrance.
+    const failsafeFired = getComputedStyle(tagline).opacity === '1';
+
+    /*
+     * Typewriter: screen readers get the sentence once, from a visually hidden copy;
+     * on screen, every character already sits in its final place and is revealed in turn,
+     * so lines never reflow while typing.
+     */
+    const text = (tagline.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const spoken = document.createElement('span');
+    spoken.className = 'visually-hidden';
+    spoken.textContent = text;
+    const typed = document.createElement('span');
+    typed.setAttribute('aria-hidden', 'true');
+    const chars = [...text].map((char) => {
+      const span = document.createElement('span');
+      span.textContent = char;
+      typed.append(span);
+      return span;
+    });
+    const caret = document.createElement('span');
+    caret.className = 'hero-caret';
+    tagline.replaceChildren(spoken, typed);
+
+    // Cards enter alternating sides, from the far ones to the near ones.
+    const order = [0, 4, 1, 5, 2, 6, 3, 7].map((i) => motions[i]).filter(Boolean);
+
+    const entrance = gsap.timeline({ paused: true });
+    if (!failsafeFired) {
+      gsap.set(chars, { opacity: 0 });
+      gsap.set(order, { opacity: 0, scale: 0.6, yPercent: 25 });
+      typed.prepend(caret);
+
+      entrance.to(order, {
+        opacity: 1,
+        scale: 1,
+        yPercent: 0,
+        duration: 0.8,
+        ease: 'back.out(1.6)',
+        stagger: 0.09,
+      });
+
+      // One character every 28ms (about 2.3s for the whole line); the caret follows.
+      const step = 0.028;
+      chars.forEach((char, i) => {
+        entrance.call(
+          () => {
+            char.style.opacity = '1';
+            char.after(caret);
+          },
+          undefined,
+          0.15 + i * step,
+        );
+      });
+      entrance.to(caret, { opacity: 0, duration: 0.2, delay: 0.9 });
+      entrance.call(() => caret.remove());
+    }
+
+    // JS is in charge now: drop the CSS gate (inline styles keep things hidden until they play).
+    delete root.dataset.hero;
+
+    const start = (): void => {
+      entrance.play();
+    };
+    if (root.dataset.intro === 'play') {
+      // Wait for the intro to leave; its failsafe hides it within 3s even if it never ends.
+      const fallback = window.setTimeout(start, 3200);
+      window.addEventListener(
+        'intro:done',
+        () => {
+          window.clearTimeout(fallback);
+          start();
+        },
+        { once: true },
+      );
+    } else {
+      start();
+    }
+
+    /*
+     * Parallax: each card drifts with the scroll and, with a mouse, leans away from the
+     * pointer. Near cards move more than far ones. Both feed the same smoothed offset.
+     */
+    const strength = { 1: 0.5, 2: 1, 3: 1.6 } as const;
+    const layers = cards.map((card, i) => {
+      const depth = Number(card.dataset.depth) as 1 | 2 | 3;
+      return {
+        factor: strength[depth] ?? 1,
+        x: gsap.quickTo(motions[i]!, 'x', { duration: 0.8, ease: 'power3.out' }),
+        y: gsap.quickTo(motions[i]!, 'y', { duration: 0.8, ease: 'power3.out' }),
+      };
+    });
+
+    let scrollOffset = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    const update = (): void => {
+      for (const layer of layers) {
+        layer.x(pointerX * 12 * layer.factor);
+        layer.y((pointerY * 12 - scrollOffset * 0.15) * layer.factor);
+      }
+    };
+
+    let ticking = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          // Only while the hero is on screen; past it the cards are out of view anyway.
+          scrollOffset = Math.min(window.scrollY, hero.offsetHeight);
+          update();
+        });
+      },
+      { passive: true },
+    );
+
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      hero.addEventListener('pointermove', (event) => {
+        pointerX = -(event.clientX / window.innerWidth - 0.5) * 2;
+        pointerY = -(event.clientY / window.innerHeight - 0.5) * 2;
+        update();
+      });
+      hero.addEventListener('pointerleave', () => {
+        pointerX = 0;
+        pointerY = 0;
+        update();
+      });
+    }
+  }
+</script>
 
 <style>
   /* The hero fills the first screen; its content sits in the middle. */
@@ -85,6 +243,40 @@ import HeroCards from './HeroCards.astro';
     font-family: var(--font-mono);
     font-size: var(--text-md);
     line-height: var(--leading-snug);
+  }
+
+  /*
+   * Entrance gate (set by the inline script above, removed by the animation script).
+   * Failsafe: if GSAP never loads, show everything after 3s, like the intro does.
+   */
+  :global(html[data-hero='enter']) .hero-tagline,
+  :global(html[data-hero='enter'] .hero-card-motion) {
+    opacity: 0;
+    animation: hero-failsafe 0s linear 3s forwards;
+  }
+
+  @keyframes hero-failsafe {
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Typewriter caret: zero width, so moving it never shifts the text. */
+  .hero-tagline :global(.hero-caret) {
+    position: relative;
+    display: inline-block;
+    inline-size: 0;
+    block-size: 1em;
+    vertical-align: text-bottom;
+  }
+
+  .hero-tagline :global(.hero-caret)::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0.1em;
+    inline-size: 0.55em;
+    background-color: var(--color-highlight);
   }
 
   .hero-actions {
