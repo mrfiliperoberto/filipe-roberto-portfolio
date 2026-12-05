@@ -192,8 +192,10 @@ const items = await Promise.all(
   }
 
   @media (min-width: 30rem) {
+    /* Side by side, an image shorter than its neighbor sits centered against it. */
     .gallery[data-variant='half'] .gallery-grid {
       grid-template-columns: repeat(2, 1fr);
+      align-items: center;
     }
   }
 
