@@ -38,6 +38,7 @@ src/
 ├── assets/images/      Images optimized at build time
 ├── components/         Reusable Astro components
 ├── content/projects/   Project entries (content collections)
+├── content/gallery.yaml  Gallery pieces (one file for the whole collection)
 ├── data/               Typed data for page sections (e.g. services)
 ├── layouts/            Page layouts
 ├── lib/                Shared helpers (e.g. withBase for internal URLs)
@@ -291,6 +292,53 @@ onPageView(async (signal) => {
 });
 ```
 
+## Gallery
+
+The gallery holds standalone pieces that do not get a case study: social media posts, thumbnails, illustrations, mockups and branding. They live in a single file, [`src/content/gallery.yaml`](src/content/gallery.yaml), the `gallery` content collection defined in [`src/content.config.ts`](src/content.config.ts).
+
+### Adding a piece
+
+1. Put the image in `src/assets/images/` (images already in `src/assets/images/hero/` can be referenced from there instead of copied).
+2. Add an entry to `src/content/gallery.yaml`, keyed by an id in lowercase with no accents or spaces. Image paths are relative to the YAML file:
+
+```yaml
+vita-frasco:
+  title: Vita, frasco
+  image: ../assets/images/hero/vita-frasco.png
+  alt: Descrição da peça para leitores de tela.
+  category: mockup # social | thumbnail | ilustracao | mockup | branding
+  client: Nome do cliente # optional
+  year: 2025 # optional
+  aiAssisted: true # optional, default false: shows the "Feito com IA" badge
+  aiNote: O que foi gerado com IA e o que foi feito à mão. # optional
+  featured: true # optional, default false: shown on the home page
+  order: 4 # position in the gallery, lowest first
+```
+
+The schema checks every entry when the site builds: a missing image, an unknown category or a malformed year stops the build with a message naming the field.
+
+### AI-assisted pieces
+
+Pieces made with the help of AI are flagged honestly with `aiAssisted: true`. [`AiBadge.astro`](src/components/AiBadge.astro) then shows a "Feito com IA" badge on the piece and in its lightbox details, where `aiNote`, if set, explains which parts were generated and which were made by hand.
+
+### Gallery page
+
+[`src/pages/galeria.astro`](src/pages/galeria.astro) lists every piece at `/galeria/` on an ink surface, sorted by `order` (through `getGalleryItems()` in [`src/lib/gallery.ts`](src/lib/gallery.ts)).
+
+- Masonry layout with CSS columns: one on phones, two from 768px, three from 1024px, four from 1600px. Pieces keep their own proportions.
+- A category filter with the same behavior as the work grid ([`Filter.astro`](src/components/Filter.astro)), listing only categories that have pieces.
+- Clicking a piece opens the lightbox ([`Lightbox.astro`](src/components/Lightbox.astro), shared with the case galleries) with its details: title, client and year, category and the AI badge and note ([`GalleryPieceDetails.astro`](src/components/GalleryPieceDetails.astro)). Arrow keys move only between the pieces the filter shows.
+- Without JavaScript the filter is hidden and each piece links to its large image.
+
+### Home page preview
+
+[`GalleryFan.astro`](src/components/GalleryFan.astro) shows up to five `featured` pieces in the `#gallery` section, between the work grid and contact, followed by a "Ver galeria completa" button to `/galeria/`. If no piece is featured, the section is left out.
+
+- From 1024px the cards overlap like a hand of playing cards and fan out as the section scrolls into view (GSAP ScrollTrigger). Hover or keyboard focus lifts a card.
+- Below 1024px they form a horizontal carousel with scroll snapping; the focused card is scrolled to the center.
+- Clicking a card opens the lightbox with the piece's details.
+- With `prefers-reduced-motion` or without JavaScript the cards sit side by side, static.
+
 ## Roadmap
 
 - [x] GitHub Pages deploy
@@ -301,7 +349,7 @@ onPageView(async (signal) => {
 - [x] Services
 - [x] Projects
 - [x] Case study pages
-- [ ] Gallery
+- [x] Gallery
 - [ ] Contact
 - [ ] English version
 - [ ] Performance, SEO & accessibility
