@@ -9,15 +9,18 @@
  */
 import { getImage, Image } from 'astro:assets';
 import BaseLayout from './BaseLayout.astro';
+import CaseNext from '../components/CaseNext.astro';
 import type { Project } from '../lib/projects';
 import { textColorOn } from '../lib/color';
 import { withBase } from '../lib/paths';
 
 interface Props {
   project: Project;
+  /** The project after this one, linked at the bottom of the page. */
+  next?: Project;
 }
 
-const { project } = Astro.props;
+const { project, next } = Astro.props;
 const { title, category, client, year, summary, cover, coverAlt, tags, role, accent, links } =
   project.data;
 
@@ -136,6 +139,8 @@ const pageUrl = new URL(Astro.url.pathname, site).href;
         </div>
       </div>
     </div>
+
+    {next && <CaseNext project={next} />}
   </main>
 </BaseLayout>
 

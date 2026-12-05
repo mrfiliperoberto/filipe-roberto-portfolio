@@ -15,19 +15,24 @@ import { getProjects, type Project } from '../../lib/projects';
 
 export const getStaticPaths = (async () => {
   const projects = await getProjects();
-  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+  // Next project in the grid's order; the last one leads back to the first.
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: projects.length > 1 ? projects[(i + 1) % projects.length] : undefined },
+  }));
 }) satisfies GetStaticPaths;
 
 interface Props {
   project: Project;
+  next?: Project;
 }
 
-const { project } = Astro.props;
+const { project, next } = Astro.props;
 const { Content } = await render(project);
 
 const mdxComponents = { img: CaseImage, Palette, Gallery, VideoEmbed };
 ---
 
-<CaseLayout project={project}>
+<CaseLayout project={project} next={next}>
   <Content components={mdxComponents} />
 </CaseLayout>
