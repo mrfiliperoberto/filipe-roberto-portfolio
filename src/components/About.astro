@@ -1,0 +1,111 @@
+---
+/*
+ * About section: a manifesto revealed word by word as it scrolls into view.
+ * Without JavaScript or with prefers-reduced-motion, the text is simply shown in full.
+ */
+const manifesto = [
+  'Aos 13 anos, troquei a TV da tarde por tutoriais de edição e design no YouTube.',
+  'O sonho era ser youtuber. Virou outra coisa: aprender a dar forma a ideias.',
+];
+---
+
+<section id="about" class="surface-paper section about" aria-labelledby="about-title">
+  <div class="container about-content">
+    <h2 id="about-title" class="about-label">
+      Sobre
+    </h2>
+
+    <div class="about-manifesto">
+      {manifesto.map((sentence) => (
+        <p>
+          {/* Screen readers get each sentence once; the word spans are only for the eye. */}
+          <span class="visually-hidden">{sentence}</span>
+          <span aria-hidden="true">
+            {sentence.split(' ').map((word, i) => (
+              <>
+                {i > 0 && ' '}
+                <span class="about-word">{word}</span>
+              </>
+            ))}
+          </span>
+        </p>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const manifesto = document.querySelector<HTMLElement>('.about-manifesto');
+  const motionAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (manifesto && motionAllowed) {
+    // GSAP and ScrollTrigger are only downloaded when motion is allowed.
+    const [{ gsap }, { ScrollTrigger }] = await Promise.all([
+      import('gsap'),
+      import('gsap/ScrollTrigger'),
+    ]);
+    gsap.registerPlugin(ScrollTrigger);
+
+    /*
+     * Words start faint and turn solid one after another, tied to the scroll position:
+     * the reveal starts as the manifesto enters the screen and is complete by the time its
+     * last line passes two thirds of the way up. Scrolling back fades the words again.
+     */
+    gsap.fromTo(
+      manifesto.querySelectorAll('.about-word'),
+      { opacity: 0.15 },
+      {
+        opacity: 1,
+        ease: 'none',
+        stagger: 0.1,
+        scrollTrigger: {
+          trigger: manifesto,
+          start: 'top 85%',
+          end: 'bottom 65%',
+          scrub: 0.5,
+        },
+      },
+    );
+  }
+</script>
+
+<style>
+  .about-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xl);
+    text-align: center;
+  }
+
+  /* A small mono label: the manifesto is the real headline of this section. */
+  .about-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .about-manifesto {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    max-inline-size: 30ch;
+    font-family: var(--font-mono);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  @media (min-width: 48rem) {
+    .about-manifesto {
+      font-size: var(--text-xl);
+    }
+  }
+
+  .about-manifesto p {
+    text-wrap: balance;
+  }
+</style>
