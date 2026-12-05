@@ -1,0 +1,211 @@
+---
+/*
+ * Work section: every published project (drafts left out), in `order`, as a mosaic.
+ * Phones: one column. From 48rem: two columns. From 64rem: three, and featured projects
+ * span two of them; `dense` lets smaller cards fill the gaps a wide card leaves behind.
+ *
+ * Category filter: only when the published projects cover more than one category (a filter
+ * with a single option would lead to an empty grid). It ships hidden and the script shows
+ * it, so without JavaScript every project is simply listed.
+ */
+import { getProjects } from '../lib/projects';
+import ProjectCard from './ProjectCard.astro';
+
+const projects = await getProjects();
+
+const categoryLabels = { design: 'Design', dev: 'Dev' } as const;
+const categories = (Object.keys(categoryLabels) as (keyof typeof categoryLabels)[]).filter(
+  (category) => projects.some((project) => project.data.category === category),
+);
+const filters = [
+  { value: 'all', label: 'Todos' },
+  ...categories.map((category) => ({ value: category, label: categoryLabels[category] })),
+];
+---
+
+<section id="work" class="surface-paper section" aria-labelledby="work-title">
+  <div class="container">
+    <div class="projects-header">
+      <h2 id="work-title">Trabalhos</h2>
+
+      {categories.length > 1 && (
+        <div class="projects-filter" role="group" aria-label="Filtrar por categoria" hidden>
+          {filters.map(({ value, label }) => (
+            <button
+              type="button"
+              class="projects-filter-button"
+              data-filter={value}
+              aria-pressed={value === 'all' ? 'true' : 'false'}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+
+    {/* Announces the result of each filter change to screen readers. */}
+    <p class="visually-hidden" aria-live="polite" data-filter-status></p>
+
+    <ul class="projects-grid" role="list">
+      {projects.map((project) => (
+        <li
+          class="project-item"
+          class:list={{ 'is-featured': project.data.featured }}
+          data-category={project.data.category}
+        >
+          <ProjectCard project={project} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  const filter = document.querySelector<HTMLElement>('.projects-filter');
+  const grid = document.querySelector<HTMLElement>('.projects-grid');
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+
+  if (filter && grid && status) {
+    const buttons = [...filter.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const items = [...grid.querySelectorAll<HTMLElement>('.project-item')];
+    const motionAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    filter.hidden = false;
+
+    // GSAP Flip animates the cards from their old to their new places (only with motion).
+    const flip = motionAllowed
+      ? Promise.all([import('gsap'), import('gsap/Flip')]).then(([{ gsap }, { Flip }]) => {
+          gsap.registerPlugin(Flip);
+          return { gsap, Flip };
+        })
+      : null;
+
+    const show = (value: string): void => {
+      for (const item of items) {
+        item.hidden = value !== 'all' && item.dataset.category !== value;
+      }
+    };
+
+    const describe = (value: string, button: HTMLButtonElement): string => {
+      const count = items.filter((item) => !item.hidden).length;
+      const projects = count === 1 ? '1 projeto' : `${count} projetos`;
+      return value === 'all'
+        ? `Mostrando todos os ${projects}.`
+        : `Mostrando ${projects} de ${button.textContent?.trim()}.`;
+    };
+
+    for (const button of buttons) {
+      button.addEventListener('click', async () => {
+        if (button.getAttribute('aria-pressed') === 'true') return;
+        const value = button.dataset.filter ?? 'all';
+        buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+
+        const gsapFlip = flip && (await flip.catch(() => null));
+        if (gsapFlip) {
+          const { gsap, Flip } = gsapFlip;
+          // Start from wherever a running change left things, then finish it off.
+          const state = Flip.getState(items);
+          Flip.killFlipsOf(items);
+          gsap.killTweensOf(grid);
+          const from = grid.offsetHeight;
+          grid.style.height = '';
+          show(value);
+          const to = grid.offsetHeight;
+          /*
+           * The cards are positioned absolutely while they move, which would collapse the
+           * grid and pull the next section up behind them: its height is animated instead.
+           */
+          gsap.fromTo(
+            grid,
+            { height: from },
+            { height: to, duration: 0.5, ease: 'power2.inOut', clearProps: 'height' },
+          );
+          Flip.from(state, {
+            duration: 0.5,
+            ease: 'power2.inOut',
+            absolute: true,
+            onEnter: (entering) =>
+              gsap.fromTo(
+                entering,
+                { opacity: 0, scale: 0.94 },
+                { opacity: 1, scale: 1, duration: 0.4 },
+              ),
+            onLeave: (leaving) => gsap.to(leaving, { opacity: 0, scale: 0.94, duration: 0.3 }),
+          });
+        } else {
+          show(value);
+        }
+        status.textContent = describe(value, button);
+      });
+    }
+  }
+</script>
+
+<style>
+  /* Title on the left, filter on the right; the filter wraps under it on small screens. */
+  .projects-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-m);
+  }
+
+  .projects-filter:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .projects-filter-button {
+    min-block-size: 2.75rem; /* comfortable touch target */
+    padding: var(--space-2xs) var(--space-m);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+    background-color: transparent;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .projects-filter-button:hover {
+    background-color: var(--color-highlight);
+    color: var(--color-ink);
+  }
+
+  /* The current filter: filled with ink. */
+  .projects-filter-button[aria-pressed='true'] {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-content: start; /* rows keep their size while the filter animates the grid's height */
+    gap: var(--space-l);
+    margin-block-start: var(--space-xl);
+  }
+
+  @media (min-width: 48rem) {
+    .projects-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .projects-grid {
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-flow: dense;
+    }
+
+    .project-item.is-featured {
+      grid-column: span 2;
+    }
+  }
+</style>

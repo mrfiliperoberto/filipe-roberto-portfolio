@@ -42,7 +42,8 @@ src/
 ├── layouts/            Page layouts
 ├── lib/                Shared helpers (e.g. withBase for internal URLs)
 ├── pages/              Routes: each file becomes a page
-└── styles/             Fonts, design tokens and global styles
+├── styles/             Fonts, design tokens and global styles
+└── content.config.ts   Content collections and their schemas
 astro.config.mjs        Astro configuration (site URL and base path)
 ```
 
@@ -155,6 +156,65 @@ The services live in [`src/data/services.ts`](src/data/services.ts), a typed lis
 - Each card has a motion layer that only GSAP touches, separate from the CSS tilt.
 - With `prefers-reduced-motion` or without JavaScript, everything is static and readable. GSAP and ScrollTrigger are shared with the About section.
 
+## Projects
+
+Each project is a Markdown file in [`src/content/projects/`](src/content/projects/), part of the `projects` content collection defined in [`src/content.config.ts`](src/content.config.ts). The file name is the project's slug: `formacao-tatica.md` becomes `/projetos/formacao-tatica/`.
+
+### Adding a project
+
+1. Put its images in `src/assets/images/projects/<slug>/`, with lowercase names and no accents or spaces (images already in `src/assets/images/hero/` can be referenced from there instead of copied).
+2. Create `src/content/projects/<slug>.md`:
+
+```md
+---
+title: Nome do projeto
+category: design # design | dev
+client: Nome do cliente # optional
+year: 2026
+summary: Uma frase sobre o projeto, mostrada no card.
+cover: ../../assets/images/projects/<slug>/cover.jpg
+coverAlt: Descrição da capa para leitores de tela.
+tags: [Identidade visual, Motion]
+role: Design e motion # optional
+accent: '#1dc167' # the project's color, six-digit hex
+links: # optional, each one optional
+  live: https://example.com
+  repo: https://github.com/user/repo
+  video: https://youtube.com/watch?v=...
+order: 3 # position in the grid, lowest first
+featured: false # optional: two columns wide on desktop
+draft: false # optional: drafts are not listed and get no page
+---
+
+## Conceito
+
+Texto do case em Markdown. Imagens com caminho relativo são otimizadas no build:
+
+![Descrição da imagem.](../../assets/images/projects/<slug>/peca.png)
+```
+
+The schema checks every field when the site builds: a missing cover, an unknown category, a malformed color or link stops the build with a message naming the field.
+
+### Work grid
+
+[`Projects.astro`](src/components/Projects.astro) fills the `#work` section on a paper surface with every published project, sorted by `order` (through `getProjects()` in [`src/lib/projects.ts`](src/lib/projects.ts), which leaves drafts out).
+
+- One column on phones, two from 768px, three from 1024px, where featured projects span two columns.
+- [`ProjectCard.astro`](src/components/ProjectCard.astro) shows the cover, category and year, title, summary and tags. The title is the card's only link and stretches over the whole card, so screen readers announce just the title.
+- On hover or keyboard focus, the cover zooms in slightly and a band in the project's `accent` color sweeps across it.
+
+### Category filter
+
+All / Design / Dev buttons above the grid, with `aria-pressed`; each change is announced to screen readers through an `aria-live` region.
+
+- Cards slide to their new places with GSAP Flip, loaded only when motion is allowed; with `prefers-reduced-motion` the change is instant.
+- Without JavaScript the filter is hidden and every project is listed.
+- The filter only appears when the published projects cover more than one category.
+
+### Case study pages
+
+[`src/pages/projetos/[slug].astro`](src/pages/projetos/[slug].astro) generates one page per published project: category, title, summary, client and year, tags, cover, the Markdown body and a link back to the work grid. This is a simple version; the full case study layout is the next stage.
+
 ## Roadmap
 
 - [x] GitHub Pages deploy
@@ -163,7 +223,7 @@ The services live in [`src/data/services.ts`](src/data/services.ts), a typed lis
 - [x] Hero
 - [x] About
 - [x] Services
-- [ ] Projects
+- [x] Projects
 - [ ] Case study pages
 - [ ] Gallery
 - [ ] Contact
