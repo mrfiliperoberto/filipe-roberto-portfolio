@@ -8,6 +8,7 @@ import type { GetStaticPaths } from 'astro';
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CaseImage from '../../components/CaseImage.astro';
 import { getProjects, type Project } from '../../lib/projects';
 import { withBase } from '../../lib/paths';
 
@@ -72,7 +73,7 @@ const backHref = withBase('#work');
       </figure>
 
       <div class="case-body">
-        <Content />
+        <Content components={{ img: CaseImage }} />
       </div>
 
       <a class="case-back" href={backHref}>
