@@ -1,41 +1,183 @@
 ---
 /*
- * Services section: one card per service, from src/data/services.ts.
+ * Services section: one card per service, from src/data/services.ts, hung on a clothesline.
  * Backgrounds alternate white and paper; the featured card uses the highlight.
+ *
+ * The wire spans the whole width and sags in the middle; each card hangs from a clothespin
+ * at the height of the wire above it, slightly tilted. When the cards do not fit on screen
+ * (below about 1400px) the line becomes a horizontal carousel that snaps card by card.
  */
 import { services } from '../data/services';
 import ServiceCard from './ServiceCard.astro';
+
+// A small tilt per card, so they look hung by hand. Repeats if more services are added.
+const tilts = [-3, 2, -1.5, 3, -2];
+
+/*
+ * The wire is a curve that dips by --wire-sag in the middle. A card at position t (0 to 1)
+ * along it hangs that much lower: sag × 4t(1 − t), the same parabola the SVG draws.
+ */
+const dip = (i: number): number => {
+  const t = (i + 0.5) / services.length;
+  return Number((4 * t * (1 - t)).toFixed(3));
+};
 ---
 
-<section id="services" class="surface-ink section" aria-labelledby="services-title">
-  <div class="container services-content">
+<section id="services" class="surface-ink section services" aria-labelledby="services-title">
+  <div class="container">
     <h2 id="services-title">Serviços</h2>
-
-    <ul class="services-list" role="list">
-      {services.map((service, i) => (
-        <li>
-          <ServiceCard
-            service={service}
-            number={i + 1}
-            tone={service.featured ? 'highlight' : i % 2 === 0 ? 'white' : 'paper'}
-          />
-        </li>
-      ))}
-    </ul>
   </div>
+
+  <div class="clothesline" role="region" aria-labelledby="services-title" tabindex="0">
+    <div class="clothesline-track">
+      <svg
+        class="clothesline-wire"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        {/* Control point at twice the sag, so the curve's lowest point is exactly 100. */}
+        <path d="M 0 0 Q 50 200 100 0" vector-effect="non-scaling-stroke"></path>
+      </svg>
+
+      <ul class="services-list" role="list">
+        {services.map((service, i) => (
+          <li
+            class="service-item"
+            style={{ '--dip': dip(i), '--tilt': `${tilts[i % tilts.length]}deg` }}
+          >
+            <div class="service-hang">
+              <span class="clothespin" aria-hidden="true" />
+              <ServiceCard
+                service={service}
+                number={i + 1}
+                tone={service.featured ? 'highlight' : i % 2 === 0 ? 'white' : 'paper'}
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  {/* Shown only while the cards overflow: tells touch and mouse users the line scrolls. */}
+  <p class="container clothesline-hint" aria-hidden="true">
+    ← Arraste para ver mais →
+  </p>
 </section>
 
 <style>
-  .services-content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xl);
+  .services {
+    --wire-sag: var(--space-l); /* how far the middle of the wire dips */
+    --card-width: min(15rem, 78vw); /* on phones the next card peeks in */
+    --pin-height: 2.25rem;
   }
 
-  /* Plain grid for now; the clothesline layout comes next. */
+  /* --------------------------------------------------------------- Scroller */
+
+  .clothesline {
+    margin-block-start: var(--space-l);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--space-gutter);
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-muted) transparent;
+  }
+
+  /* The track is as wide as its cards (or the screen), so the wire spans all of them. */
+  .clothesline-track {
+    position: relative;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    padding: var(--space-m) var(--space-gutter) var(--space-xl);
+  }
+
+  .clothesline-wire {
+    position: absolute;
+    inset-block-start: var(--space-m);
+    inset-inline: 0;
+    inline-size: 100%;
+    block-size: var(--wire-sag);
+    overflow: visible;
+  }
+
+  .clothesline-wire path {
+    fill: none;
+    stroke: var(--color-paper);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  /* ------------------------------------------------------------------- Cards */
+
   .services-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-    gap: var(--space-l);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--space-m);
+  }
+
+  .service-item {
+    flex: none;
+    inline-size: var(--card-width);
+    /* Hang at the height of the wire right above this card. */
+    padding-block-start: calc(var(--wire-sag) * var(--dip));
+    scroll-snap-align: center;
+  }
+
+  /* Everything hangs from the top of the clothespin, so it tilts around it. */
+  .service-hang {
+    position: relative;
+    padding-block-start: calc(var(--pin-height) * 0.55);
+    rotate: var(--tilt);
+    transform-origin: 50% 0;
+  }
+
+  /* A clothespin: two paper legs with a spring in the middle, biting the top of the card. */
+  .clothespin {
+    position: absolute;
+    inset-block-start: calc(var(--space-3xs) * -1);
+    inset-inline-start: 50%;
+    z-index: 1;
+    inline-size: 0.875rem;
+    block-size: var(--pin-height);
+    translate: -50% 0;
+    background: linear-gradient(
+      to right,
+      var(--color-paper) 0 45%,
+      var(--color-ink) 45% 55%,
+      var(--color-paper) 55%
+    );
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-s);
+  }
+
+  /* The spring: a small ink coil across both legs. */
+  .clothespin::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 30%;
+    inset-inline: -4px;
+    block-size: 4px;
+    background-color: var(--color-ink);
+    border-radius: var(--radius-pill);
+  }
+
+  /* --------------------------------------------------------------------- Hint */
+
+  .clothesline-hint {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+
+  /* From here all five cards fit on screen: no scrolling, no hint. */
+  @media (min-width: 87.5rem) {
+    .clothesline-hint {
+      display: none;
+    }
   }
 </style>

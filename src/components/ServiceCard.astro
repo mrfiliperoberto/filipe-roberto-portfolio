@@ -81,8 +81,10 @@ const label = String(number).padStart(2, '0');
     line-height: var(--leading-snug);
   }
 
+  /* Each deliverable stays on one line; the list wraps between them. */
   .service-deliverables li {
     display: inline;
+    white-space: nowrap;
   }
 
   /*
@@ -91,5 +93,6 @@ const label = String(number).padStart(2, '0');
    */
   .service-deliverables li + li::before {
     content: '\a0· ' / '';
+    white-space: normal; /* the space after the dot is where lines may break */
   }
 </style>
