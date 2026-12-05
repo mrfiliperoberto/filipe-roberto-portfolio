@@ -120,13 +120,24 @@ Font sizes use `clamp()` to scale fluidly between 360px and 1440px viewports, fr
 - **Parallax:** cards drift with the scroll and, on devices with a mouse, lean away from the pointer. Near cards move more than far ones.
 - With `prefers-reduced-motion` or without JavaScript, the hero shows its final layout with the full text. If GSAP fails to load, a CSS fallback reveals everything after 3 seconds.
 
+## About
+
+[`About.astro`](src/components/About.astro) introduces Filipe on a paper surface, in four parts:
+
+- **Manifesto:** two sentences in the mono font, revealed word by word as the reader scrolls (GSAP ScrollTrigger, tied to the scroll position). Words are split at build time, so nothing reflows when the script loads, and screen readers get each sentence once from a `.visually-hidden` copy. With `prefers-reduced-motion` or without JavaScript, the text is shown in full and ScrollTrigger is never downloaded.
+- **Bio:** two paragraphs next to a photo in a white frame. Side by side from 1024px, stacked below it with the photo first. The photo is served through Astro's `<Image>` in three widths.
+- **Quick facts:** a strip between two ink rules, one line from 1024px, stacked below it.
+- **Tools:** Design and Dev groups as mono chips with an ink border.
+
+Facts and tools are plain arrays at the top of the component, so updating them is a one-line change.
+
 ## Roadmap
 
 - [x] GitHub Pages deploy
 - [x] Design tokens
 - [x] Navigation & intro
 - [x] Hero
-- [ ] About
+- [x] About
 - [ ] Services
 - [ ] Projects
 - [ ] Case study pages
