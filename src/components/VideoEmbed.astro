@@ -46,26 +46,31 @@ const video = parseVideoUrl(url);
 </figure>
 
 <script>
-  for (const video of document.querySelectorAll<HTMLElement>('[data-video]')) {
-    const facade = video.querySelector<HTMLAnchorElement>('.video-facade');
-    const { embed, title } = video.dataset;
-    if (!facade || !embed) continue;
+  import { onPageView } from '../lib/page-lifecycle';
 
-    facade.addEventListener('click', (event) => {
-      // Let modified clicks (new tab, etc.) open the video's page as usual.
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
-      event.preventDefault();
+  // Set up again on every page (see page-lifecycle).
+  onPageView(() => {
+    for (const video of document.querySelectorAll<HTMLElement>('[data-video]')) {
+      const facade = video.querySelector<HTMLAnchorElement>('.video-facade');
+      const { embed, title } = video.dataset;
+      if (!facade || !embed) continue;
 
-      const iframe = document.createElement('iframe');
-      iframe.className = 'video-player';
-      iframe.src = embed;
-      iframe.title = title ?? 'Vídeo';
-      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      iframe.allowFullscreen = true;
-      facade.replaceWith(iframe);
-      iframe.focus(); // keyboard users land on the player they just opened
-    });
-  }
+      facade.addEventListener('click', (event) => {
+        // Let modified clicks (new tab, etc.) open the video's page as usual.
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+        event.preventDefault();
+
+        const iframe = document.createElement('iframe');
+        iframe.className = 'video-player';
+        iframe.src = embed;
+        iframe.title = title ?? 'Vídeo';
+        iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        iframe.allowFullscreen = true;
+        facade.replaceWith(iframe);
+        iframe.focus(); // keyboard users land on the player they just opened
+      });
+    }
+  });
 </script>
 
 <style>

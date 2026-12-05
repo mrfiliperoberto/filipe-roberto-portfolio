@@ -99,83 +99,88 @@ const items = await Promise.all(
 </figure>
 
 <script>
-  for (const gallery of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
-    const dialog = gallery.querySelector<HTMLDialogElement>('.lightbox');
-    const links = [...gallery.querySelectorAll<HTMLAnchorElement>('.gallery-link')];
-    if (!dialog || links.length === 0) continue;
+  import { onPageView } from '../lib/page-lifecycle';
 
-    const image = dialog.querySelector<HTMLImageElement>('.lightbox-image')!;
-    const counter = dialog.querySelector<HTMLElement>('.lightbox-counter')!;
-    const caption = dialog.querySelector<HTMLElement>('.lightbox-caption')!;
-    const status = dialog.querySelector<HTMLElement>('[data-lightbox-status]')!;
-    const single = links.length === 1;
-    dialog.toggleAttribute('data-single', single);
+  // Set up again on every page (see page-lifecycle).
+  onPageView(() => {
+    for (const gallery of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
+      const dialog = gallery.querySelector<HTMLDialogElement>('.lightbox');
+      const links = [...gallery.querySelectorAll<HTMLAnchorElement>('.gallery-link')];
+      if (!dialog || links.length === 0) continue;
 
-    let current = 0;
-    let opener: HTMLElement | null = null;
+      const image = dialog.querySelector<HTMLImageElement>('.lightbox-image')!;
+      const counter = dialog.querySelector<HTMLElement>('.lightbox-counter')!;
+      const caption = dialog.querySelector<HTMLElement>('.lightbox-caption')!;
+      const status = dialog.querySelector<HTMLElement>('[data-lightbox-status]')!;
+      const single = links.length === 1;
+      dialog.toggleAttribute('data-single', single);
 
-    const show = (index: number): void => {
-      current = (index + links.length) % links.length; // wraps around at both ends
-      const link = links[current]!;
-      image.src = link.dataset.largeSrc ?? link.href;
-      image.width = Number(link.dataset.largeWidth);
-      image.height = Number(link.dataset.largeHeight);
-      image.alt = link.dataset.alt ?? '';
-      caption.textContent = link.dataset.caption ?? '';
-      caption.hidden = !link.dataset.caption;
-      counter.textContent = `${current + 1} / ${links.length}`;
-      status.textContent = `Imagem ${current + 1} de ${links.length}: ${image.alt}`;
-    };
+      let current = 0;
+      let opener: HTMLElement | null = null;
 
-    links.forEach((link, i) => {
-      link.setAttribute('aria-haspopup', 'dialog');
-      link.addEventListener('click', (event) => {
-        event.preventDefault();
-        opener = link;
-        show(i);
-        dialog.showModal(); // modal: the rest of the page is inert while it is open
+      const show = (index: number): void => {
+        current = (index + links.length) % links.length; // wraps around at both ends
+        const link = links[current]!;
+        image.src = link.dataset.largeSrc ?? link.href;
+        image.width = Number(link.dataset.largeWidth);
+        image.height = Number(link.dataset.largeHeight);
+        image.alt = link.dataset.alt ?? '';
+        caption.textContent = link.dataset.caption ?? '';
+        caption.hidden = !link.dataset.caption;
+        counter.textContent = `${current + 1} / ${links.length}`;
+        status.textContent = `Imagem ${current + 1} de ${links.length}: ${image.alt}`;
+      };
+
+      links.forEach((link, i) => {
+        link.setAttribute('aria-haspopup', 'dialog');
+        link.addEventListener('click', (event) => {
+          event.preventDefault();
+          opener = link;
+          show(i);
+          dialog.showModal(); // modal: the rest of the page is inert while it is open
+        });
       });
-    });
 
-    dialog.addEventListener('click', (event) => {
-      const target = event.target as HTMLElement;
-      const action = target.closest<HTMLElement>('[data-action]')?.dataset.action;
-      if (action === 'close' || target === dialog) dialog.close(); // the button, or the backdrop
-      if (action === 'prev') show(current - 1);
-      if (action === 'next') show(current + 1);
-    });
+      dialog.addEventListener('click', (event) => {
+        const target = event.target as HTMLElement;
+        const action = target.closest<HTMLElement>('[data-action]')?.dataset.action;
+        if (action === 'close' || target === dialog) dialog.close(); // the button, or the backdrop
+        if (action === 'prev') show(current - 1);
+        if (action === 'next') show(current + 1);
+      });
 
-    /*
-     * Focus trap: a modal dialog already makes the page inert, but Tab past its last button
-     * would leave for the browser's own toolbar. Instead it cycles through the buttons.
-     */
-    const buttons = [...dialog.querySelectorAll<HTMLButtonElement>('button')];
-    const focusable = (): HTMLButtonElement[] =>
-      buttons.filter((button) => getComputedStyle(button).visibility !== 'hidden');
+      /*
+       * Focus trap: a modal dialog already makes the page inert, but Tab past its last button
+       * would leave for the browser's own toolbar. Instead it cycles through the buttons.
+       */
+      const buttons = [...dialog.querySelectorAll<HTMLButtonElement>('button')];
+      const focusable = (): HTMLButtonElement[] =>
+        buttons.filter((button) => getComputedStyle(button).visibility !== 'hidden');
 
-    dialog.addEventListener('keydown', (event) => {
-      if (event.key === 'Tab') {
-        const list = focusable();
-        const first = list[0];
-        const last = list[list.length - 1];
-        if (event.shiftKey && document.activeElement === first) last?.focus();
-        else if (!event.shiftKey && document.activeElement === last) first?.focus();
+      dialog.addEventListener('keydown', (event) => {
+        if (event.key === 'Tab') {
+          const list = focusable();
+          const first = list[0];
+          const last = list[list.length - 1];
+          if (event.shiftKey && document.activeElement === first) last?.focus();
+          else if (!event.shiftKey && document.activeElement === last) first?.focus();
+          else return;
+          event.preventDefault();
+          return;
+        }
+        if (event.key === 'ArrowLeft') show(current - 1);
+        else if (event.key === 'ArrowRight') show(current + 1);
         else return;
         event.preventDefault();
-        return;
-      }
-      if (event.key === 'ArrowLeft') show(current - 1);
-      else if (event.key === 'ArrowRight') show(current + 1);
-      else return;
-      event.preventDefault();
-    });
+      });
 
-    // Esc closes natively; either way, focus goes back to the image that opened it.
-    dialog.addEventListener('close', () => {
-      opener?.focus();
-      status.textContent = '';
-    });
-  }
+      // Esc closes natively; either way, focus goes back to the image that opened it.
+      dialog.addEventListener('close', () => {
+        opener?.focus();
+        status.textContent = '';
+      });
+    }
+  });
 </script>
 
 <style>

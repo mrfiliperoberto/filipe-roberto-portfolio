@@ -90,15 +90,20 @@ const toolGroups = [
 </section>
 
 <script>
-  const manifesto = document.querySelector<HTMLElement>('.about-manifesto');
-  const motionAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  import { onPageView } from '../lib/page-lifecycle';
 
-  if (manifesto && motionAllowed) {
+  // Set up again on every page (see page-lifecycle); undone before the page is swapped out.
+  onPageView(async (signal) => {
+    const manifesto = document.querySelector<HTMLElement>('.about-manifesto');
+    const motionAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!manifesto || !motionAllowed) return;
+
     // GSAP and ScrollTrigger are only downloaded when motion is allowed.
     const [{ gsap }, { ScrollTrigger }] = await Promise.all([
       import('gsap'),
       import('gsap/ScrollTrigger'),
     ]);
+    if (signal.aborted) return;
     gsap.registerPlugin(ScrollTrigger);
 
     /*
@@ -106,22 +111,26 @@ const toolGroups = [
      * the reveal starts as the manifesto enters the screen and is complete by the time its
      * last line passes two thirds of the way up. Scrolling back fades the words again.
      */
-    gsap.fromTo(
-      manifesto.querySelectorAll('.about-word'),
-      { opacity: 0.15 },
-      {
-        opacity: 1,
-        ease: 'none',
-        stagger: 0.1,
-        scrollTrigger: {
-          trigger: manifesto,
-          start: 'top 85%',
-          end: 'bottom 65%',
-          scrub: 0.5,
+    const context = gsap.context(() => {
+      gsap.fromTo(
+        manifesto.querySelectorAll('.about-word'),
+        { opacity: 0.15 },
+        {
+          opacity: 1,
+          ease: 'none',
+          stagger: 0.1,
+          scrollTrigger: {
+            trigger: manifesto,
+            start: 'top 85%',
+            end: 'bottom 65%',
+            scrub: 0.5,
+          },
         },
-      },
-    );
-  }
+      );
+    });
+
+    return () => context.revert(); // also kills the ScrollTrigger
+  });
 </script>
 
 <style>

@@ -15,7 +15,7 @@ const links: NavLink[] = [
 ];
 ---
 
-<header class="site-header">
+<header class="site-header" transition:name="site-nav">
   <nav class="nav" aria-label="Principal">
     <a class="nav-logo" href={withBase('#top')} aria-label="Filipe Roberto, voltar ao início">
       <Monogram decorative />
@@ -63,120 +63,148 @@ const links: NavLink[] = [
 </header>
 
 <script>
-  /* ------------------------------------------------------------ Active link */
+  import { onPageView } from '../lib/page-lifecycle';
 
-  // Desktop and mobile links share data-section, so both get the active state.
-  const sectionLinks = document.querySelectorAll<HTMLAnchorElement>('a[data-section]');
-  const sections = document.querySelectorAll<HTMLElement>('main section[id]');
+  // Set up again on every page (see page-lifecycle); undone before the page is swapped out.
+  onPageView((signal) => {
+    const observers: IntersectionObserver[] = [];
 
-  function setActive(id: string): void {
-    for (const link of sectionLinks) {
-      if (link.dataset.section === id) {
-        link.setAttribute('aria-current', 'location');
-      } else {
-        link.removeAttribute('aria-current');
-      }
-    }
-  }
+    /* ---------------------------------------------------------- Active link */
 
-  if (sectionLinks.length > 0 && sections.length > 0 && 'IntersectionObserver' in window) {
-    const lastSection = sections[sections.length - 1];
-    let sectionAtLine = '';
-    let atPageEnd = false;
+    // Desktop and mobile links share data-section, so both get the active state.
+    const sectionLinks = document.querySelectorAll<HTMLAnchorElement>('a[data-section]');
+    const sections = document.querySelectorAll<HTMLElement>('main section[id]');
 
-    // The last section may be too short to ever reach the line, so it wins at the page end.
-    const update = (): void => setActive(atPageEnd && lastSection ? lastSection.id : sectionAtLine);
-
-    // A thin band at 25% of the viewport height, just below the nav, picks the section.
-    const lineObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) sectionAtLine = entry.target.id;
+    const setActive = (id: string): void => {
+      for (const link of sectionLinks) {
+        if (link.dataset.section === id) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
         }
-        update();
-      },
-      { rootMargin: '-25% 0px -74% 0px' },
-    );
-    for (const section of sections) lineObserver.observe(section);
-
-    // An empty sentinel at the end of the page tells when the bottom is in view.
-    const sentinel = document.createElement('div');
-    sentinel.setAttribute('aria-hidden', 'true');
-    document.body.append(sentinel);
-    new IntersectionObserver(
-      ([entry]) => {
-        atPageEnd = entry?.isIntersecting ?? false;
-        update();
-      },
-      // The sentinel has no height and sits on the viewport's bottom edge at the very end,
-      // so the observed area extends a few pixels below the viewport to catch it.
-      { rootMargin: '0px 0px 4px 0px' },
-    ).observe(sentinel);
-  }
-
-  /* ------------------------------------------------------------ Mobile menu */
-
-  const header = document.querySelector<HTMLElement>('.site-header');
-  const nav = document.querySelector<HTMLElement>('.nav');
-  const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
-  const menu = document.getElementById('mobile-menu');
-
-  if (header && nav && toggle && menu) {
-    // Without this flag (no JavaScript), small screens keep the scrollable link row.
-    nav.dataset.enhanced = '';
-
-    const isOpen = (): boolean => toggle.getAttribute('aria-expanded') === 'true';
-
-    // Everything outside the header becomes inert while the menu covers the page.
-    const setPageInert = (inert: boolean): void => {
-      for (const element of document.body.children) {
-        if (element !== header && element instanceof HTMLElement) element.inert = inert;
       }
     };
 
-    const open = (): void => {
-      toggle.setAttribute('aria-expanded', 'true');
-      menu.hidden = false;
-      document.documentElement.dataset.menuOpen = '';
-      setPageInert(true);
-      menu.querySelector<HTMLAnchorElement>('a')?.focus();
+    if (sectionLinks.length > 0 && sections.length > 0 && 'IntersectionObserver' in window) {
+      const lastSection = sections[sections.length - 1];
+      let sectionAtLine = '';
+      let atPageEnd = false;
+
+      // The last section may be too short to ever reach the line, so it wins at the page end.
+      const update = (): void =>
+        setActive(atPageEnd && lastSection ? lastSection.id : sectionAtLine);
+
+      // A thin band at 25% of the viewport height, just below the nav, picks the section.
+      const lineObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) sectionAtLine = entry.target.id;
+          }
+          update();
+        },
+        { rootMargin: '-25% 0px -74% 0px' },
+      );
+      for (const section of sections) lineObserver.observe(section);
+
+      // An empty sentinel at the end of the page tells when the bottom is in view.
+      const sentinel = document.createElement('div');
+      sentinel.setAttribute('aria-hidden', 'true');
+      document.body.append(sentinel);
+      const endObserver = new IntersectionObserver(
+        ([entry]) => {
+          atPageEnd = entry?.isIntersecting ?? false;
+          update();
+        },
+        // The sentinel has no height and sits on the viewport's bottom edge at the very end,
+        // so the observed area extends a few pixels below the viewport to catch it.
+        { rootMargin: '0px 0px 4px 0px' },
+      );
+      endObserver.observe(sentinel);
+      observers.push(lineObserver, endObserver);
+    }
+
+    /* ---------------------------------------------------------- Mobile menu */
+
+    const header = document.querySelector<HTMLElement>('.site-header');
+    const nav = document.querySelector<HTMLElement>('.nav');
+    const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
+    const menu = document.getElementById('mobile-menu');
+
+    if (header && nav && toggle && menu) {
+      // Without this flag (no JavaScript), small screens keep the scrollable link row.
+      nav.dataset.enhanced = '';
+
+      const isOpen = (): boolean => toggle.getAttribute('aria-expanded') === 'true';
+
+      // Everything outside the header becomes inert while the menu covers the page.
+      const setPageInert = (inert: boolean): void => {
+        for (const element of document.body.children) {
+          if (element !== header && element instanceof HTMLElement) element.inert = inert;
+        }
+      };
+
+      const open = (): void => {
+        toggle.setAttribute('aria-expanded', 'true');
+        menu.hidden = false;
+        document.documentElement.dataset.menuOpen = '';
+        setPageInert(true);
+        menu.querySelector<HTMLAnchorElement>('a')?.focus();
+      };
+
+      const close = ({ returnFocus = true } = {}): void => {
+        if (!isOpen()) return;
+        toggle.setAttribute('aria-expanded', 'false');
+        menu.hidden = true;
+        delete document.documentElement.dataset.menuOpen;
+        setPageInert(false);
+        if (returnFocus) toggle.focus({ preventScroll: true });
+      };
+
+      toggle.addEventListener('click', () => (isOpen() ? close() : open()), { signal });
+
+      // A click anywhere on the panel closes it: on a link the browser then follows it as
+      // usual; elsewhere it counts as a click outside the menu items.
+      menu.addEventListener(
+        'click',
+        (event) => {
+          const onLink = event.target instanceof Element && event.target.closest('a') !== null;
+          if (!onLink) {
+            close();
+            return;
+          }
+          // Following an in-page link moves focus to the document after this handler runs,
+          // so focus goes back to the button once that navigation is done.
+          close({ returnFocus: false });
+          setTimeout(() => toggle.focus({ preventScroll: true }), 0);
+        },
+        { signal },
+      );
+
+      document.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key === 'Escape' && isOpen()) close();
+        },
+        { signal },
+      );
+
+      // Growing past the breakpoint hides the panel, so the open state must not linger.
+      window.matchMedia('(min-width: 48rem)').addEventListener(
+        'change',
+        (event) => {
+          if (event.matches) close({ returnFocus: false });
+        },
+        { signal },
+      );
+
+      // Leaving the page with the menu open (a link to another page): close it first.
+      signal.addEventListener('abort', () => close({ returnFocus: false }));
+    }
+
+    return () => {
+      for (const observer of observers) observer.disconnect();
     };
-
-    const close = ({ returnFocus = true } = {}): void => {
-      if (!isOpen()) return;
-      toggle.setAttribute('aria-expanded', 'false');
-      menu.hidden = true;
-      delete document.documentElement.dataset.menuOpen;
-      setPageInert(false);
-      if (returnFocus) toggle.focus({ preventScroll: true });
-    };
-
-    toggle.addEventListener('click', () => (isOpen() ? close() : open()));
-
-    // A click anywhere on the panel closes it: on a link the browser then follows it as
-    // usual; elsewhere it counts as a click outside the menu items.
-    menu.addEventListener('click', (event) => {
-      const onLink = event.target instanceof Element && event.target.closest('a') !== null;
-      if (!onLink) {
-        close();
-        return;
-      }
-      // Following an in-page link moves focus to the document after this handler runs,
-      // so focus goes back to the button once that navigation is done.
-      close({ returnFocus: false });
-      setTimeout(() => toggle.focus({ preventScroll: true }), 0);
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && isOpen()) close();
-    });
-
-    // Growing past the breakpoint hides the panel, so the open state must not linger.
-    const desktop = window.matchMedia('(min-width: 48rem)');
-    desktop.addEventListener('change', (event) => {
-      if (event.matches) close({ returnFocus: false });
-    });
-  }
+  });
 </script>
 
 <style>

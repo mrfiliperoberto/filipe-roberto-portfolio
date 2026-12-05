@@ -59,34 +59,39 @@ const swatches = groups.map((group, g) => ({
 </div>
 
 <script>
-  for (const palette of document.querySelectorAll<HTMLElement>('[data-palette]')) {
-    const status = palette.querySelector<HTMLElement>('[data-palette-status]');
-    const timers = new WeakMap<HTMLElement, number>();
+  import { onPageView } from '../lib/page-lifecycle';
 
-    palette.addEventListener('click', async (event) => {
-      if (!(event.target instanceof Element)) return;
-      const swatch = event.target.closest<HTMLButtonElement>('.palette-swatch');
-      const hex = swatch?.dataset.hex;
-      if (!swatch || !hex || !status) return;
+  // Set up again on every page (see page-lifecycle).
+  onPageView(() => {
+    for (const palette of document.querySelectorAll<HTMLElement>('[data-palette]')) {
+      const status = palette.querySelector<HTMLElement>('[data-palette-status]');
+      const timers = new WeakMap<HTMLElement, number>();
 
-      try {
-        await navigator.clipboard.writeText(hex);
-      } catch {
-        status.textContent = `Não foi possível copiar ${hex}.`;
-        return;
-      }
+      palette.addEventListener('click', async (event) => {
+        if (!(event.target instanceof Element)) return;
+        const swatch = event.target.closest<HTMLButtonElement>('.palette-swatch');
+        const hex = swatch?.dataset.hex;
+        if (!swatch || !hex || !status) return;
 
-      // "Copiado!" on the swatch for a moment; the same news for screen readers.
-      swatch.dataset.copied = '';
-      window.clearTimeout(timers.get(swatch));
-      timers.set(
-        swatch,
-        window.setTimeout(() => delete swatch.dataset.copied, 1600),
-      );
-      status.textContent = '';
-      requestAnimationFrame(() => (status.textContent = `Copiado: ${hex}`)); // re-announce repeats
-    });
-  }
+        try {
+          await navigator.clipboard.writeText(hex);
+        } catch {
+          status.textContent = `Não foi possível copiar ${hex}.`;
+          return;
+        }
+
+        // "Copiado!" on the swatch for a moment; the same news for screen readers.
+        swatch.dataset.copied = '';
+        window.clearTimeout(timers.get(swatch));
+        timers.set(
+          swatch,
+          window.setTimeout(() => delete swatch.dataset.copied, 1600),
+        );
+        status.textContent = '';
+        requestAnimationFrame(() => (status.textContent = `Copiado: ${hex}`)); // re-announce repeats
+      });
+    }
+  });
 </script>
 
 <style>

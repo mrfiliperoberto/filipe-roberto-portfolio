@@ -41,7 +41,7 @@ const categoryLabels = { design: 'Design', dev: 'Dev' } as const;
         </p>
       </div>
 
-      <div class="next-cover">
+      <div class="next-cover" transition:name={`cover-${project.id}`}>
         {/* Decorative: the link already names the project. */}
         <Image
           src={cover}

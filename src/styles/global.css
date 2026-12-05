@@ -23,6 +23,14 @@ html {
     interpolate-size: allow-keywords;
     scroll-behavior: smooth;
   }
+
+  /*
+   * Arriving on another page (client-side navigation), the page jumps to its spot at once:
+   * a smooth scroll there would start only after the transition has taken its snapshot.
+   */
+  html[data-astro-transition] {
+    scroll-behavior: auto;
+  }
 }
 
 img,
@@ -279,6 +287,24 @@ mark {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* -------------------------------------------------------- Page transitions */
+
+/*
+ * A project's cover flies from its card to the case page (and back), between boxes of
+ * different proportions: both pictures fill the moving box, cropped, instead of stretching.
+ */
+.project-cover,
+.case-cover,
+.next-cover {
+  view-transition-class: project-cover;
+}
+
+::view-transition-old(*.project-cover),
+::view-transition-new(*.project-cover) {
+  block-size: 100%;
+  object-fit: cover;
 }
 
 /* ---------------------------------------------------------- Reduced motion */

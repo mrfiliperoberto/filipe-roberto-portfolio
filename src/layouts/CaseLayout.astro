@@ -120,7 +120,7 @@ const pageUrl = new URL(Astro.url.pathname, site).href;
 
     {/* The cover sits on the seam: its top half over the ink header, its bottom half over paper. */}
     <div class="case-cover-band">
-      <figure class="container case-cover">
+      <figure class="container case-cover" transition:name={`cover-${project.id}`}>
         <Image
           src={cover}
           alt={coverAlt}
