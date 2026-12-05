@@ -3,11 +3,12 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 /*
- * Projects: one Markdown file per project in src/content/projects/. The file name is the
- * project's slug (formacao-tatica.md → /projetos/formacao-tatica).
+ * Projects: one Markdown (.md) or MDX (.mdx) file per project in src/content/projects/.
+ * The file name is the project's slug (formacao-tatica.mdx → /projetos/formacao-tatica).
+ * MDX lets a case study use components in its body.
  */
 const projects = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
