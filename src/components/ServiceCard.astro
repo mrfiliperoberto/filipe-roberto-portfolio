@@ -1,0 +1,95 @@
+---
+/*
+ * One service card. Render it inside an <li>: the services form a list.
+ * The tone sets the card background; text is always ink.
+ */
+import type { Service } from '../data/services';
+
+interface Props {
+  service: Service;
+  /** Position in the list, from 1. Shown as "01", "02"... */
+  number: number;
+  tone: 'white' | 'paper' | 'highlight';
+}
+
+const { service, number, tone } = Astro.props;
+const label = String(number).padStart(2, '0');
+---
+
+<article class="service-card" data-tone={tone}>
+  {/* The list already conveys the order, so the number is only for the eye. */}
+  <span class="service-number" aria-hidden="true">
+    {label}
+  </span>
+  <h3 class="service-title">{service.title}</h3>
+  <p class="service-description">{service.description}</p>
+  <ul class="service-deliverables" role="list" aria-label="Entregas">
+    {service.deliverables.map((item) => (
+      <li>{item}</li>
+    ))}
+  </ul>
+</article>
+
+<style>
+  .service-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    block-size: 100%;
+    padding: var(--space-m);
+    color: var(--color-ink);
+    background-color: var(--color-white);
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-m);
+    /*
+     * The flat offset of --shadow-hard, in translucent paper: an ink shadow would vanish
+     * on the ink section. Same treatment as the hero cards.
+     */
+    box-shadow: 6px 6px 0 color-mix(in srgb, var(--color-paper) 14%, transparent);
+  }
+
+  .service-card[data-tone='paper'] {
+    background-color: var(--color-paper);
+  }
+
+  .service-card[data-tone='highlight'] {
+    background-color: var(--color-highlight);
+  }
+
+  .service-number {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .service-title {
+    font-size: var(--text-xl);
+  }
+
+  .service-description {
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+  }
+
+  /* Deliverables read as one dotted line that wraps naturally. */
+  .service-deliverables {
+    margin-block-start: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--leading-snug);
+  }
+
+  .service-deliverables li {
+    display: inline;
+  }
+
+  /*
+   * The dot is decoration: the empty alt text keeps screen readers from announcing it.
+   * A non-breaking space glues it to the previous item, so a line never starts with a dot.
+   */
+  .service-deliverables li + li::before {
+    content: '\a0· ' / '';
+  }
+</style>

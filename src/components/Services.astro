@@ -1,0 +1,41 @@
+---
+/*
+ * Services section: one card per service, from src/data/services.ts.
+ * Backgrounds alternate white and paper; the featured card uses the highlight.
+ */
+import { services } from '../data/services';
+import ServiceCard from './ServiceCard.astro';
+---
+
+<section id="services" class="surface-ink section" aria-labelledby="services-title">
+  <div class="container services-content">
+    <h2 id="services-title">Serviços</h2>
+
+    <ul class="services-list" role="list">
+      {services.map((service, i) => (
+        <li>
+          <ServiceCard
+            service={service}
+            number={i + 1}
+            tone={service.featured ? 'highlight' : i % 2 === 0 ? 'white' : 'paper'}
+          />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .services-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+  }
+
+  /* Plain grid for now; the clothesline layout comes next. */
+  .services-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-l);
+  }
+</style>
