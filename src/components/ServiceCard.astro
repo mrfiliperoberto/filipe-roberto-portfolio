@@ -1,0 +1,116 @@
+---
+/*
+ * One service card. Render it inside an <li>: the services form a list.
+ * The tone sets the card background; text is always ink.
+ */
+import type { Service } from '../data/services';
+
+interface Props {
+  service: Service;
+  /** Position in the list, from 1. Shown as "01", "02"... */
+  number: number;
+  tone: 'white' | 'paper' | 'highlight';
+}
+
+const { service, number, tone } = Astro.props;
+const label = String(number).padStart(2, '0');
+const titleId = `service-${label}-title`;
+---
+
+{/*
+ * Focusable so keyboard users can step through the cards (in the carousel, focus scrolls
+ * the card into view) and get the same swing as on hover. Named by its title.
+ */}
+<article class="service-card" data-tone={tone} tabindex="0" aria-labelledby={titleId}>
+  {/* The list already conveys the order, so the number is only for the eye. */}
+  <span class="service-number" aria-hidden="true">
+    {label}
+  </span>
+  <h3 id={titleId} class="service-title">
+    {service.title}
+  </h3>
+  <p class="service-description">{service.description}</p>
+  <ul class="service-deliverables" role="list" aria-label="Entregas">
+    {service.deliverables.map((item) => (
+      <li>{item}</li>
+    ))}
+  </ul>
+</article>
+
+<style>
+  .service-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    block-size: 100%;
+    padding: var(--space-m);
+    color: var(--color-ink);
+    background-color: var(--color-white);
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-m);
+    /*
+     * The flat offset of --shadow-hard, in translucent paper: an ink shadow would vanish
+     * on the ink section. Same treatment as the hero cards.
+     */
+    --card-shadow: 6px 6px 0 color-mix(in srgb, var(--color-paper) 14%, transparent);
+    box-shadow: var(--card-shadow);
+  }
+
+  /* Keep the card's own shadow under the global focus ring (whose ink gap is invisible on ink). */
+  .service-card:focus-visible {
+    box-shadow: var(--card-shadow);
+  }
+
+  .service-card[data-tone='paper'] {
+    background-color: var(--color-paper);
+  }
+
+  .service-card[data-tone='highlight'] {
+    background-color: var(--color-highlight);
+  }
+
+  .service-number {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .service-title {
+    font-size: var(--text-xl);
+  }
+
+  .service-description {
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+  }
+
+  /* Deliverables read as one dotted line that wraps naturally. */
+  .service-deliverables {
+    margin-block-start: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--leading-snug);
+  }
+
+  /* Each deliverable stays on one line; the list wraps between them. */
+  .service-deliverables li {
+    display: inline;
+    white-space: nowrap;
+  }
+
+  /*
+   * The dot is decoration: the empty alt text keeps screen readers from announcing it.
+   * It closes the previous item (inside its no-wrap), so a line never starts with a dot;
+   * the plain space before the next item is the only place a line may break.
+   */
+  .service-deliverables li:not(:last-child)::after {
+    content: '\a0·' / '';
+  }
+
+  .service-deliverables li + li::before {
+    content: ' ' / '';
+    white-space: normal;
+  }
+</style>

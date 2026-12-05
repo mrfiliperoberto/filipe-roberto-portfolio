@@ -38,6 +38,7 @@ src/
 ├── assets/images/      Images optimized at build time
 ├── components/         Reusable Astro components
 ├── content/projects/   Project entries (content collections)
+├── data/               Typed data for page sections (e.g. services)
 ├── layouts/            Page layouts
 ├── lib/                Shared helpers (e.g. withBase for internal URLs)
 ├── pages/              Routes: each file becomes a page
@@ -131,6 +132,29 @@ Font sizes use `clamp()` to scale fluidly between 360px and 1440px viewports, fr
 
 Facts and tools are plain arrays at the top of the component, so updating them is a one-line change.
 
+## Services
+
+[`Services.astro`](src/components/Services.astro) presents the services on an ink surface as cards hung on a clothesline, followed by a call to action ("Vamos conversar" to `#contact`).
+
+### Content
+
+The services live in [`src/data/services.ts`](src/data/services.ts), a typed list (title, description, deliverables, `featured`). Each card shows its number (from its position in the list), title, description and deliverables. Backgrounds alternate white and paper, and the `featured` card uses the highlight. To add, remove or reorder a service, edit that list only.
+
+[`ServiceCard.astro`](src/components/ServiceCard.astro) renders one card. The section is a `<ul>` with an `<h3>` in each card, and each card is focusable, named by its title.
+
+### Clothesline
+
+- An SVG wire spans the full width and sags in the middle. Each card hangs from a CSS clothespin at the height of the wire above it, with its own slight tilt.
+- When the cards do not fit on screen (below about 1400px), the line becomes a horizontal carousel with scroll snapping. The next card peeks in and a hint says it can be dragged.
+- With the keyboard, Tab steps through the cards and the focused card is scrolled to the center.
+
+### Animation
+
+- The wire draws itself from left to right when the line scrolls into view (GSAP ScrollTrigger). Then the cards drop onto it one by one and swing to rest.
+- Once landed, each card sways slightly at its own pace. Hover or keyboard focus gives it a bigger swing.
+- Each card has a motion layer that only GSAP touches, separate from the CSS tilt.
+- With `prefers-reduced-motion` or without JavaScript, everything is static and readable. GSAP and ScrollTrigger are shared with the About section.
+
 ## Roadmap
 
 - [x] GitHub Pages deploy
@@ -138,7 +162,7 @@ Facts and tools are plain arrays at the top of the component, so updating them i
 - [x] Navigation & intro
 - [x] Hero
 - [x] About
-- [ ] Services
+- [x] Services
 - [ ] Projects
 - [ ] Case study pages
 - [ ] Gallery
