@@ -11,6 +11,13 @@ const manifesto = [
   'Aos 13 anos, troquei a TV da tarde por tutoriais de edição e design no YouTube.',
   'O sonho era ser youtuber. Virou outra coisa: aprender a dar forma a ideias.',
 ];
+
+const facts = ['Bahia, Brasil', 'Português e Inglês (C1–C2)', 'Disponível para trabalho remoto'];
+
+const toolGroups = [
+  { title: 'Design', tools: ['Photoshop', 'Canva', 'CapCut Pro', 'Premiere Pro', 'Figma'] },
+  { title: 'Dev', tools: ['Astro', 'TypeScript', 'React', 'Django', 'PHP/Laravel', 'Git'] },
+];
 ---
 
 <section id="about" class="surface-paper section about" aria-labelledby="about-title">
@@ -59,6 +66,25 @@ const manifesto = [
           decoding="async"
         />
       </div>
+    </div>
+
+    <ul class="about-facts" role="list">
+      {facts.map((fact) => (
+        <li>{fact}</li>
+      ))}
+    </ul>
+
+    <div class="about-tools">
+      {toolGroups.map((group) => (
+        <div class="about-tool-group">
+          <h3 class="about-label">{group.title}</h3>
+          <ul class="about-chips" role="list">
+            {group.tools.map((tool) => (
+              <li class="about-chip">{tool}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   </div>
 </section>
@@ -189,5 +215,67 @@ const manifesto = [
   .about-photo img {
     inline-size: 100%;
     border-radius: var(--radius-s);
+  }
+
+  /* Quick facts: one strip between two ink rules, separated by dots. */
+  .about-facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2xs) var(--space-s);
+    inline-size: 100%;
+    padding-block: var(--space-m);
+    border-block: 2px solid var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-base);
+    line-height: var(--leading-snug);
+  }
+
+  /* The dot is decoration: the empty alt text keeps screen readers from announcing it. */
+  .about-facts li + li::before {
+    content: '·' / '';
+    margin-inline-end: var(--space-s);
+  }
+
+  /* Until the strip fits on one line (1024px), the facts stack and the dots go. */
+  @media (max-width: 63.99rem) {
+    .about-facts {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .about-facts li + li::before {
+      content: none;
+    }
+  }
+
+  .about-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xl) var(--space-3xl);
+  }
+
+  .about-tool-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .about-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2xs);
+  }
+
+  .about-chip {
+    padding: var(--space-3xs) var(--space-s);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-pill);
   }
 </style>
