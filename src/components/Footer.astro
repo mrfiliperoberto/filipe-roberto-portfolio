@@ -1,0 +1,147 @@
+---
+/*
+ * Site footer, on every page (rendered by BaseLayout), on an ink surface: the monogram and
+ * name, the contact channels as plain links (src/data/contact.ts), the copyright and a
+ * "Voltar ao topo" link.
+ *
+ * "#top" points at the <body> (BaseLayout gives it that id), so it stays on the current page
+ * whatever the base path. The id matters with the client router: without a matching element
+ * it neither scrolls nor moves focus; with it, the next Tab starts again from the nav.
+ */
+import Monogram from './Monogram.astro';
+import { contactChannels } from '../data/contact';
+
+// Build year: the site is rebuilt on every deploy.
+const year = new Date().getFullYear();
+---
+
+<footer class="surface-ink site-footer">
+  <div class="container footer">
+    <div class="footer-brand">
+      <Monogram decorative class="footer-monogram" />
+      <div>
+        <p class="footer-name">Filipe Roberto</p>
+        <p class="footer-tagline">Identidade visual, motion e sites.</p>
+      </div>
+    </div>
+
+    <ul class="footer-channels" role="list" aria-label="Contato">
+      {contactChannels.map((channel) => (
+        <li>
+          <span class="footer-label">{channel.label}</span>
+          <a
+            class="footer-link"
+            href={channel.href}
+            target={channel.external ? '_blank' : undefined}
+            rel={channel.external ? 'noopener' : undefined}
+          >
+            {channel.value}
+            {channel.external && <span class="visually-hidden"> (abre em nova aba)</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="footer-bottom">
+      <p>© {year} Filipe Roberto</p>
+      <a class="footer-top" href="#top">
+        Voltar ao topo <span aria-hidden="true">↑</span>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  /* A rule on top keeps the footer apart from pages that end on ink (the gallery). */
+  .site-footer {
+    padding-block: var(--space-2xl) var(--space-l);
+    border-block-start: 1px solid color-mix(in srgb, var(--color-paper) 12%, transparent);
+  }
+
+  .footer {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .footer-brand :global(.footer-monogram) {
+    inline-size: var(--space-2xl);
+    flex-shrink: 0;
+  }
+
+  .footer-name {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    line-height: var(--leading-tight);
+  }
+
+  .footer-tagline {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .footer-channels {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .footer-channels li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+  }
+
+  .footer-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-text-muted);
+  }
+
+  .footer-link {
+    align-self: flex-start;
+    overflow-wrap: anywhere;
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-m);
+    padding-block-start: var(--space-m);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    border-block-start: 1px solid color-mix(in srgb, var(--color-paper) 12%, transparent);
+  }
+
+  .footer-top {
+    color: var(--color-paper);
+  }
+
+  /* Tablet and up: brand on the left, channels in a row on the right. */
+  @media (min-width: 48rem) {
+    .footer {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+    }
+
+    .footer-channels {
+      grid-auto-flow: column;
+      justify-content: end;
+      gap: var(--space-l);
+    }
+
+    .footer-bottom {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

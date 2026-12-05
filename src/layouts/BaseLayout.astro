@@ -3,6 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import Intro from '../components/Intro.astro';
 import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
 import { withBase } from '../lib/paths';
 
 interface Props {
@@ -40,9 +41,11 @@ const pageTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
     <ClientRouter />
     <slot name="head" />
   </head>
-  <body>
+  {/* id="top": target of the footer's "Voltar ao topo" link. */}
+  <body id="top">
     {intro && <Intro />}
     <Nav />
     <slot />
+    <Footer />
   </body>
 </html>
