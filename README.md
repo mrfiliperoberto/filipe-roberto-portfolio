@@ -100,12 +100,32 @@ Font sizes use `clamp()` to scale fluidly between 360px and 1440px viewports, fr
 
 [`Monogram.astro`](src/components/Monogram.astro) is a provisional "FR" drawn with strokes in `currentColor`. To replace it, swap the `<path>` elements and keep `pathLength="1"` and `class="monogram-stroke"` on each, so the intro can still draw it.
 
+## Hero
+
+[`Hero.astro`](src/components/Hero.astro) opens the home page on an ink surface: the title "Do traço ao código" with "código" highlighted, a tagline in the mono font, and two calls to action ("Ver trabalhos" to `#work`, "Vamos conversar" to `#contact`).
+
+### Artwork cards
+
+[`HeroCards.astro`](src/components/HeroCards.astro) floats eight pieces of work around the text as white cards. Each card has a depth (1 to 3) that sets its stacking order, its offset shadow and how much it moves.
+
+- Positions, sizes and rotations are set per breakpoint (phone, tablet, desktop) in the component, so cards never cover the text.
+- Phones show four cards, in a band under the nav and another at the bottom; the hidden ones are lazy-loaded, so phones never download them.
+- Images are served as AVIF and WebP through Astro's `<Picture>`, with descriptive alt text in Portuguese.
+- Each card has three layers: position (CSS only), motion (GSAP only) and frame (rotation and look), so animations never fight the CSS layout.
+
+### Animation
+
+- **Entrance:** the cards pop in one by one, alternating sides, while the tagline is typed out. On the first visit it waits for the intro to end (`intro:done` event on `window`); otherwise it starts right away.
+- **Typewriter:** every character already sits in its final place and is revealed in turn, so the text never reflows. Screen readers get the full sentence once, from a `.visually-hidden` copy.
+- **Parallax:** cards drift with the scroll and, on devices with a mouse, lean away from the pointer. Near cards move more than far ones.
+- With `prefers-reduced-motion` or without JavaScript, the hero shows its final layout with the full text. If GSAP fails to load, a CSS fallback reveals everything after 3 seconds.
+
 ## Roadmap
 
 - [x] GitHub Pages deploy
 - [x] Design tokens
 - [x] Navigation & intro
-- [ ] Hero
+- [x] Hero
 - [ ] About
 - [ ] Services
 - [ ] Projects
