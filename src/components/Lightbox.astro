@@ -1,0 +1,166 @@
+---
+/*
+ * Lightbox markup and styles: a native <dialog> with a counter, close / previous / next
+ * buttons, the image, a caption and a live region. It does nothing on its own: hand it to
+ * `setupLightbox()` from src/lib/lightbox.ts with the links that open it.
+ *
+ *   <Lightbox label="Imagens ampliadas" />
+ *   setupLightbox(dialog, links, signal);
+ */
+
+interface Props {
+  /** Names the dialog for screen readers. */
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<dialog class="lightbox" aria-label={label}>
+  <div class="lightbox-bar">
+    <p class="lightbox-counter" aria-hidden="true"></p>
+    <button type="button" class="lightbox-button" data-action="close" aria-label="Fechar">
+      <span aria-hidden="true">✕</span>
+    </button>
+  </div>
+  <div class="lightbox-stage">
+    <button type="button" class="lightbox-button" data-action="prev" aria-label="Imagem anterior">
+      <span aria-hidden="true">←</span>
+    </button>
+    <img class="lightbox-image" alt="" />
+    <button type="button" class="lightbox-button" data-action="next" aria-label="Próxima imagem">
+      <span aria-hidden="true">→</span>
+    </button>
+  </div>
+  <p class="lightbox-caption"></p>
+  {/* Announces the position and the image each time it changes. */}
+  <p class="visually-hidden" aria-live="polite" data-lightbox-status></p>
+</dialog>
+
+<style>
+  .lightbox {
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100dvh;
+    max-block-size: none;
+    margin: 0;
+    padding: var(--space-s);
+    color: var(--color-paper);
+    background-color: transparent;
+    border: 0;
+    opacity: 0;
+    transition:
+      opacity var(--duration-base) var(--ease-standard),
+      display var(--duration-base) allow-discrete,
+      overlay var(--duration-base) allow-discrete;
+  }
+
+  .lightbox[open] {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-s);
+    opacity: 1;
+  }
+
+  @starting-style {
+    .lightbox[open] {
+      opacity: 0;
+    }
+  }
+
+  .lightbox::backdrop {
+    background-color: color-mix(in srgb, var(--color-ink) 96%, transparent);
+  }
+
+  .lightbox-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .lightbox-counter {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .lightbox-stage {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-s);
+    min-block-size: 0;
+  }
+
+  .lightbox-image {
+    justify-self: center;
+    inline-size: auto;
+    max-inline-size: 100%;
+    block-size: auto;
+    max-block-size: calc(100dvh - 10rem);
+    object-fit: contain;
+    border: 0;
+    border-radius: var(--radius-s);
+  }
+
+  .lightbox-caption {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+  .lightbox-button {
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    font-size: var(--text-md);
+    color: var(--color-paper);
+    background-color: var(--color-ink);
+    border: 2px solid var(--color-paper);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .lightbox-button:hover {
+    background-color: var(--color-highlight);
+    border-color: var(--color-highlight);
+    color: var(--color-on-highlight);
+  }
+
+  /* One image: nothing to move between. */
+  .lightbox[data-single] [data-action='prev'],
+  .lightbox[data-single] [data-action='next'] {
+    visibility: hidden;
+  }
+
+  /* No scrolling the page behind an open lightbox. */
+  :global(html:has(.lightbox[open])) {
+    overflow: hidden;
+  }
+
+  /* Phones: the arrows move under the image so it can use the full width. */
+  @media (max-width: 47.99rem) {
+    .lightbox-stage {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    .lightbox-image {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+
+    [data-action='prev'] {
+      grid-row: 2;
+      justify-self: end;
+    }
+
+    [data-action='next'] {
+      grid-row: 2;
+      justify-self: start;
+    }
+  }
+</style>

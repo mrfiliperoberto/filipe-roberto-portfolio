@@ -1,0 +1,77 @@
+---
+/*
+ * Category filter markup and styles: a group of toggle buttons (the first one pressed) and a
+ * live region for the result. It does nothing on its own: hand both to `setupFilter()` from
+ * src/lib/filter.ts. The group ships hidden and the script shows it, so without JavaScript
+ * every item is simply listed. Works on paper and ink surfaces.
+ *
+ *   <Filter label="Filtrar por categoria" options={[{ value: 'all', label: 'Todos' }, …]} />
+ */
+
+interface Props {
+  /** Names the group for screen readers. */
+  label: string;
+  /** The filters, in order; `value` matches the items' data-category ('all' shows all). */
+  options: { value: string; label: string }[];
+}
+
+const { label, options } = Astro.props;
+---
+
+<div class="filter" role="group" aria-label={label} data-filter-group hidden>
+  {options.map(({ value, label: optionLabel }, i) => (
+    <button
+      type="button"
+      class="filter-button"
+      data-filter={value}
+      aria-pressed={i === 0 ? 'true' : 'false'}
+    >
+      {optionLabel}
+    </button>
+  ))}
+</div>
+{/* Announces the result of each filter change to screen readers. */}
+<p class="visually-hidden" aria-live="polite" data-filter-status></p>
+
+<style>
+  .filter:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .filter-button {
+    min-block-size: 2.75rem; /* comfortable touch target */
+    padding: var(--space-2xs) var(--space-m);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: inherit;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+    background-color: transparent;
+    border: 2px solid currentColor;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .filter-button:hover {
+    background-color: var(--color-highlight);
+    color: var(--color-on-highlight);
+  }
+
+  /* The current filter: filled with the surface's text color. */
+  .filter-button[aria-pressed='true'] {
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  :global(.surface-ink) .filter-button[aria-pressed='true'] {
+    background-color: var(--color-paper);
+    border-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+</style>
