@@ -1,0 +1,286 @@
+---
+/*
+ * Gallery preview on the home page: the featured pieces (at most 5) as a fan of cards,
+ * overlapping like a hand of playing cards, and a link to the full gallery.
+ * Not rendered at all when no piece is featured.
+ *
+ * - Desktop (from 64rem), with motion allowed: the cards start stacked and fan out as the
+ *   section scrolls into view (GSAP ScrollTrigger, tied to the scroll position).
+ * - Phones and tablets: a horizontal carousel with scroll snapping.
+ * - With prefers-reduced-motion or without JavaScript: the cards lie side by side, still.
+ * - Hover or keyboard focus lifts a card a little; a click opens the lightbox with the
+ *   piece's details (same as on /galeria).
+ *
+ * Three layers per card, so motion never fights the layout:
+ * - .fan-card places the card (CSS only);
+ * - .fan-motion is left to GSAP (the fan);
+ * - .fan-frame holds the look and the hover lift (CSS).
+ */
+import { Image } from 'astro:assets';
+import AiBadge from './AiBadge.astro';
+import GalleryPieceDetails from './GalleryPieceDetails.astro';
+import Lightbox from './Lightbox.astro';
+import { getFeaturedGalleryItems } from '../lib/gallery';
+import { getLightboxImage } from '../lib/lightbox-image';
+import { withBase } from '../lib/paths';
+
+const items = await getFeaturedGalleryItems(5);
+const pieces = await Promise.all(
+  items.map(async (item) => ({ ...item, large: await getLightboxImage(item.data.image) })),
+);
+---
+
+{pieces.length > 0 && (
+  <section id="gallery" class="surface-ink section" aria-labelledby="gallery-title">
+    <div class="container gallery-fan">
+      <div class="fan-header">
+        <h2 id="gallery-title">Galeria</h2>
+        <p class="fan-lead">Peças avulsas: posts, thumbnails, ilustrações e mockups.</p>
+      </div>
+
+      <ul class="fan" role="list" data-fan>
+        {pieces.map((piece) => {
+          const { id, data, large } = piece;
+          return (
+            <li class="fan-card">
+              <div class="fan-motion">
+                <div class="fan-frame">
+                  <a
+                    class="fan-link"
+                    href={large.src}
+                    data-large-src={large.src}
+                    data-large-width={large.width}
+                    data-large-height={large.height}
+                    data-alt={data.alt}
+                    data-details={`fan-${id}-details`}
+                  >
+                    <Image
+                      src={data.image}
+                      alt={data.alt}
+                      widths={[320, 480, 640]}
+                      sizes="(min-width: 64rem) 15rem, 70vw"
+                      loading="lazy"
+                    />
+                  </a>
+                  {data.aiAssisted && <AiBadge class="fan-badge" />}
+                </div>
+              </div>
+              <GalleryPieceDetails item={piece} id={`fan-${id}-details`} />
+            </li>
+          );
+        })}
+      </ul>
+
+      <a class="button button-secondary fan-cta" href={withBase('galeria/')}>
+        Ver galeria completa
+      </a>
+
+      <Lightbox label="Peças em destaque" />
+    </div>
+  </section>
+)}
+
+<script>
+  import { setupLightbox } from '../lib/lightbox';
+  import { onPageView } from '../lib/page-lifecycle';
+
+  // Set up again on every page (see page-lifecycle); undone before the page is swapped out.
+  onPageView(async (signal) => {
+    const section = document.getElementById('gallery');
+    const fan = section?.querySelector<HTMLElement>('[data-fan]');
+    if (!section || !fan) return;
+
+    const dialog = section.querySelector<HTMLDialogElement>('.lightbox');
+    if (dialog) {
+      setupLightbox(dialog, [...section.querySelectorAll<HTMLAnchorElement>('.fan-link')], signal);
+    }
+
+    const motionAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /*
+     * Keyboard focus in the carousel: center the focused card. Left to the browser, a card
+     * that is only peeking in may stay cut off.
+     */
+    fan.addEventListener(
+      'focusin',
+      (event) => {
+        if (!(event.target instanceof HTMLElement) || fan.scrollWidth <= fan.clientWidth) return;
+        const card = event.target.closest('.fan-card');
+        // On the next frame, after the browser's own scroll to the focused link.
+        requestAnimationFrame(() =>
+          card?.scrollIntoView({
+            block: 'nearest',
+            inline: 'center',
+            behavior: motionAllowed ? 'smooth' : 'auto',
+          }),
+        );
+      },
+      { signal },
+    );
+
+    // GSAP and ScrollTrigger are only downloaded when motion is allowed (shared with About).
+    if (!motionAllowed) return;
+    const [{ gsap }, { ScrollTrigger }] = await Promise.all([
+      import('gsap'),
+      import('gsap/ScrollTrigger'),
+    ]);
+    if (signal.aborted) return;
+    gsap.registerPlugin(ScrollTrigger);
+
+    const motions = [...fan.querySelectorAll<HTMLElement>('.fan-motion')];
+    const middle = (motions.length - 1) / 2;
+
+    /*
+     * Desktop only (gsap.matchMedia undoes it below 64rem, where the carousel takes over).
+     * The cards pivot around a point below them, like a hand of cards: stacked with a slight
+     * spread at first, fanned out once the section is in view, and back when scrolling up.
+     */
+    const media = gsap.matchMedia();
+    media.add('(min-width: 64rem)', () => {
+      fan.dataset.mode = 'fan';
+      const offset = (i: number): number => i - middle; // -2 … 2 for five cards
+      gsap.fromTo(
+        motions,
+        { x: (i: number) => offset(i) * 6, rotation: (i: number) => offset(i) * 2 },
+        {
+          x: (i: number) => offset(i) * (motions[0]?.offsetWidth ?? 240) * 0.62,
+          rotation: (i: number) => offset(i) * 9,
+          ease: 'none',
+          scrollTrigger: { trigger: fan, start: 'top 85%', end: 'center 55%', scrub: 0.6 },
+        },
+      );
+      return () => delete fan.dataset.mode;
+    });
+
+    return () => media.revert(); // also kills the ScrollTrigger
+  });
+</script>
+
+<style>
+  .gallery-fan {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xl);
+  }
+
+  .fan-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    text-align: center;
+  }
+
+  .fan-lead {
+    font-family: var(--font-mono);
+    font-size: var(--text-md);
+    color: var(--color-text-muted);
+  }
+
+  /* ------------------------------------------------------------------- Cards */
+
+  .fan-frame {
+    position: relative;
+    padding: var(--space-3xs);
+    background-color: var(--color-white);
+    border-radius: var(--radius-m);
+    /* A flat offset shadow in translucent paper (as on the hero's cards). */
+    box-shadow: 8px 8px 0 color-mix(in srgb, var(--color-paper) 14%, transparent);
+  }
+
+  .fan-link {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-s);
+    cursor: zoom-in;
+  }
+
+  .fan-link:hover {
+    background-color: transparent;
+  }
+
+  /* Every card the same shape, like a deck: the picture is cropped to fill it. */
+  .fan-link img {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  /* On the picture's top corner; clicks go through to the link underneath. */
+  .fan-badge {
+    position: absolute;
+    inset-block-start: var(--space-xs);
+    inset-inline-start: var(--space-xs);
+    pointer-events: none;
+  }
+
+  /* Hover or keyboard focus: the card rises a little. */
+  @media (prefers-reduced-motion: no-preference) {
+    .fan-frame {
+      transition: translate var(--duration-base) var(--ease-out);
+    }
+
+    .fan-card:hover .fan-frame,
+    .fan-card:focus-within .fan-frame {
+      translate: 0 calc(var(--space-m) * -1);
+    }
+  }
+
+  /* ------------------------------------------- Phones and tablets: carousel */
+
+  .fan {
+    display: flex;
+    gap: var(--space-m);
+    align-self: stretch;
+    overflow-x: auto;
+    padding-block: var(--space-l) var(--space-m); /* room for the lift and the shadow */
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+
+  .fan-card {
+    flex: 0 0 min(70vw, 17rem);
+    scroll-snap-align: center;
+  }
+
+  /* -------------------------------------- Desktop: side by side, or a fan */
+
+  @media (min-width: 64rem) {
+    .fan {
+      justify-content: center;
+      overflow: visible;
+      scroll-snap-type: none;
+    }
+
+    .fan-card {
+      flex: 0 1 15rem;
+    }
+
+    /* With the fan (set by the script): the cards stacked at the center, GSAP spreads them. */
+    .fan[data-mode='fan'] {
+      position: relative;
+      display: block;
+      /* A card (4:5 picture plus frame) and room for the rotated corners. */
+      block-size: calc(15rem * 1.25 + 7rem);
+    }
+
+    .fan[data-mode='fan'] .fan-card {
+      position: absolute;
+      inset-block-start: var(--space-xl);
+      inset-inline-start: calc(50% - 7.5rem);
+      inline-size: 15rem;
+    }
+
+    .fan[data-mode='fan'] .fan-motion {
+      transform-origin: 50% 160%; /* the pivot of the hand, below the cards */
+    }
+
+    /* The card being looked at comes to the front. */
+    .fan[data-mode='fan'] .fan-card:hover,
+    .fan[data-mode='fan'] .fan-card:focus-within {
+      z-index: 1;
+    }
+  }
+</style>

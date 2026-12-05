@@ -1,0 +1,35 @@
+---
+/*
+ * "Feito com IA": a small chip for pieces made with the help of AI. The text is always
+ * visible (not only an icon), so everyone reads the same thing, screen readers included.
+ * Pass `class` to place it, e.g. in the corner of a picture (the other attributes are passed
+ * on too, which lets the parent's scoped styles reach it).
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'span'>;
+
+const { class: className, ...attributes } = Astro.props;
+---
+
+<span class:list={['ai-badge', className]} {...attributes}>
+  Feito com IA
+</span>
+
+<style>
+  .ai-badge {
+    display: inline-block;
+    padding: var(--space-3xs) var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    color: var(--color-on-highlight);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+    white-space: nowrap;
+    background-color: var(--color-highlight);
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-pill);
+  }
+</style>

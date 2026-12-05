@@ -1,0 +1,67 @@
+---
+/*
+ * A gallery piece's details for the lightbox: title, client · year, category and, for
+ * AI-assisted pieces, the badge and what the AI did. Rendered as a <template> that the
+ * lightbox copies into its caption: point the piece's link at it with
+ * data-details={id} (see src/lib/lightbox.ts).
+ */
+import AiBadge from './AiBadge.astro';
+import { galleryCategoryLabels, type GalleryItem } from '../lib/gallery';
+
+interface Props {
+  item: GalleryItem;
+  /** The template's id, unique on the page. */
+  id: string;
+}
+
+const { item, id } = Astro.props;
+const { title, client, year, category, aiAssisted, aiNote } = item.data;
+const meta = [client, year].filter(Boolean).join(' · ');
+---
+
+<template id={id}>
+  <div class="details">
+    <p class="details-title">{title}</p>
+    {meta && <p class="details-meta">{meta}</p>}
+    <p class="details-category">{galleryCategoryLabels[category]}</p>
+    {aiAssisted && (
+      <div class="details-ai">
+        <AiBadge />
+        {aiNote && <p>{aiNote}</p>}
+      </div>
+    )}
+  </div>
+</template>
+
+<style>
+  .details {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3xs);
+  }
+
+  .details-title {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+  }
+
+  .details-meta {
+    color: var(--color-paper);
+  }
+
+  .details-category {
+    color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .details-ai {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2xs);
+    max-inline-size: 60ch;
+    margin-block-start: var(--space-2xs);
+  }
+</style>

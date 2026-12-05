@@ -1,0 +1,58 @@
+# Gallery pieces: one entry per piece, keyed by its id (lowercase, no accents or spaces).
+# Fields and their meaning: see the `gallery` collection in src/content.config.ts.
+# Image paths are relative to this file.
+
+copa-verde-azul:
+  title: Copa Verde-Azul
+  image: ../assets/images/hero/copa-verde-azul.png
+  alt: Post de divulgação do campeonato Copa Verde-Azul, com data, horário e um jogador comemorando.
+  category: social
+  client: Academia de Inglês Washington, em parceria com a Matriz Cursos (estágio)
+  year: 2025
+  featured: true
+  order: 1
+
+garota-com-flores:
+  title: Garota com flores
+  image: ../assets/images/hero/ilustracao-amarela.jpg
+  alt: Ilustração em amarelo e preto de uma garota com flores no cabelo.
+  category: ilustracao
+  client: Projeto pessoal
+  year: 2026
+  aiAssisted: true
+  featured: true
+  order: 2
+
+vita-logotipo:
+  title: Vita, logotipo
+  image: ../assets/images/hero/vita-logo.png
+  alt: Logotipo da Vita, com duas folhas e o slogan “O natural é essencial”.
+  category: branding
+  client: Teste para processo seletivo, Agência Kife
+  year: 2025
+  featured: true
+  order: 3
+
+vita-frasco:
+  title: Vita, frasco
+  image: ../assets/images/hero/vita-frasco.png
+  alt: Frasco da Vita sobre fundo amarelo, com sombra de folhagem.
+  category: mockup
+  client: Teste para processo seletivo, Agência Kife
+  year: 2025
+  aiAssisted: true
+  aiNote: Mockup gerado com IA; logotipo e rótulo criados por mim.
+  featured: true
+  order: 4
+
+vita-bisnaga:
+  title: Vita, bisnaga
+  image: ../assets/images/hero/vita-bisnaga.png
+  alt: Mão segurando uma bisnaga de creme da Vita sobre tecido claro.
+  category: mockup
+  client: Teste para processo seletivo, Agência Kife
+  year: 2025
+  aiAssisted: true
+  aiNote: Mockup gerado com IA; logotipo e rótulo criados por mim.
+  featured: true
+  order: 5

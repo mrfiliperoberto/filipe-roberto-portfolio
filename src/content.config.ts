@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 /*
@@ -40,4 +40,31 @@ const projects = defineCollection({
     }),
 });
 
-export const collections = { projects };
+/*
+ * Gallery: standalone pieces that don't become a case study (posts, thumbnails,
+ * illustrations, mockups). They have no body text, so they all live in one YAML file,
+ * src/content/gallery.yaml, one entry per piece; the entry's key is its id.
+ */
+const gallery = defineCollection({
+  loader: file('src/content/gallery.yaml'),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      /** Relative to the YAML file, e.g. ../assets/images/gallery/peca.png */
+      image: image(),
+      alt: z.string(),
+      category: z.enum(['social', 'thumbnail', 'ilustracao', 'mockup', 'branding']),
+      client: z.string().optional(),
+      year: z.number().int().optional(),
+      /** Made with the help of AI: shown with a badge. */
+      aiAssisted: z.boolean().default(false),
+      /** What the AI did, e.g. "Fundo gerado com IA, composição e tipografia minhas". */
+      aiNote: z.string().optional(),
+      /** Featured pieces appear in the fan on the home page. */
+      featured: z.boolean().default(false),
+      /** Position in the gallery, lowest first. */
+      order: z.number(),
+    }),
+});
+
+export const collections = { projects, gallery };
