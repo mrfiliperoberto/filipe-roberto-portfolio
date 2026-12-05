@@ -14,14 +14,21 @@ interface Props {
 
 const { service, number, tone } = Astro.props;
 const label = String(number).padStart(2, '0');
+const titleId = `service-${label}-title`;
 ---
 
-<article class="service-card" data-tone={tone}>
+{/*
+ * Focusable so keyboard users can step through the cards (in the carousel, focus scrolls
+ * the card into view) and get the same swing as on hover. Named by its title.
+ */}
+<article class="service-card" data-tone={tone} tabindex="0" aria-labelledby={titleId}>
   {/* The list already conveys the order, so the number is only for the eye. */}
   <span class="service-number" aria-hidden="true">
     {label}
   </span>
-  <h3 class="service-title">{service.title}</h3>
+  <h3 id={titleId} class="service-title">
+    {service.title}
+  </h3>
   <p class="service-description">{service.description}</p>
   <ul class="service-deliverables" role="list" aria-label="Entregas">
     {service.deliverables.map((item) => (
@@ -45,7 +52,13 @@ const label = String(number).padStart(2, '0');
      * The flat offset of --shadow-hard, in translucent paper: an ink shadow would vanish
      * on the ink section. Same treatment as the hero cards.
      */
-    box-shadow: 6px 6px 0 color-mix(in srgb, var(--color-paper) 14%, transparent);
+    --card-shadow: 6px 6px 0 color-mix(in srgb, var(--color-paper) 14%, transparent);
+    box-shadow: var(--card-shadow);
+  }
+
+  /* Keep the card's own shadow under the global focus ring (whose ink gap is invisible on ink). */
+  .service-card:focus-visible {
+    box-shadow: var(--card-shadow);
   }
 
   .service-card[data-tone='paper'] {

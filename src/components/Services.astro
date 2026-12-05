@@ -28,7 +28,7 @@ const dip = (i: number): number => {
     <h2 id="services-title">Serviços</h2>
   </div>
 
-  <div class="clothesline" role="region" aria-labelledby="services-title" tabindex="0">
+  <div class="clothesline" role="region" aria-labelledby="services-title">
     <div class="clothesline-track">
       <svg
         class="clothesline-wire"
@@ -47,13 +47,16 @@ const dip = (i: number): number => {
             class="service-item"
             style={{ '--dip': dip(i), '--tilt': `${tilts[i % tilts.length]}deg` }}
           >
-            <div class="service-hang">
-              <span class="clothespin" aria-hidden="true" />
-              <ServiceCard
-                service={service}
-                number={i + 1}
-                tone={service.featured ? 'highlight' : i % 2 === 0 ? 'white' : 'paper'}
-              />
+            {/* The swing layer is animated by GSAP only; the hang layer keeps the CSS tilt. */}
+            <div class="service-swing">
+              <div class="service-hang">
+                <span class="clothespin" aria-hidden="true" />
+                <ServiceCard
+                  service={service}
+                  number={i + 1}
+                  tone={service.featured ? 'highlight' : i % 2 === 0 ? 'white' : 'paper'}
+                />
+              </div>
             </div>
           </li>
         ))}
@@ -66,6 +69,111 @@ const dip = (i: number): number => {
     ← Arraste para ver mais →
   </p>
 </section>
+
+<script>
+  const line = document.querySelector<HTMLElement>('.clothesline');
+  const motionAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /*
+   * Keyboard focus in the carousel: center the focused card. Left to the browser, a card
+   * that is only peeking in gets scrolled just enough, and the snap pulls it back out.
+   */
+  line?.addEventListener('focusin', (event) => {
+    if (!(event.target instanceof HTMLElement) || line.scrollWidth <= line.clientWidth) return;
+    event.target.closest('.service-item')?.scrollIntoView({
+      block: 'nearest',
+      inline: 'center',
+      behavior: motionAllowed ? 'smooth' : 'auto',
+    });
+  });
+
+  if (line && motionAllowed) {
+    // GSAP and ScrollTrigger are only downloaded when motion is allowed (shared with About).
+    const [{ gsap }, { ScrollTrigger }] = await Promise.all([
+      import('gsap'),
+      import('gsap/ScrollTrigger'),
+    ]);
+    gsap.registerPlugin(ScrollTrigger);
+
+    const wire = line.querySelector<SVGSVGElement>('.clothesline-wire');
+    const swings = [...line.querySelectorAll<HTMLElement>('.service-swing')];
+
+    /*
+     * Starting state, set only now that GSAP is here: if it never loads, everything simply
+     * stays in place. The wire is drawn by uncovering it from left to right (a dash
+     * animation would break with its non-scaling stroke); the clip leaves room for the
+     * stroke above and below the curve.
+     */
+    const covered = 'inset(-8px 100% -8px 0px)';
+    const uncovered = 'inset(-8px 0% -8px 0px)';
+    if (wire) gsap.set(wire, { clipPath: covered });
+    gsap.set(swings, { yPercent: -40, opacity: 0, rotation: 0 });
+
+    // A slow, barely visible sway, each card at its own pace. Paused until the cards land.
+    const idles = swings.map((swing, i) =>
+      gsap.to(swing, {
+        rotation: i % 2 === 0 ? 0.8 : -0.8,
+        duration: 2.4 + (i % 3) * 0.5,
+        ease: 'sine.inOut',
+        yoyo: true,
+        repeat: -1,
+        paused: true,
+      }),
+    );
+
+    // The wire draws itself, then the cards drop onto it one by one and swing to rest.
+    const entrance = gsap.timeline({
+      paused: true,
+      onComplete: () => idles.forEach((idle) => idle.play()),
+    });
+    if (wire) {
+      entrance.to(wire, { clipPath: uncovered, duration: 0.9, ease: 'power2.inOut' });
+      entrance.set(wire, { clearProps: 'clipPath' }); // nothing left to clip once it is drawn
+    }
+    swings.forEach((swing, i) => {
+      const at = 0.35 + i * 0.12;
+      entrance
+        .to(swing, { yPercent: 0, opacity: 1, duration: 0.45, ease: 'power2.in' }, at)
+        .fromTo(
+          swing,
+          { rotation: i % 2 === 0 ? 7 : -7 },
+          { rotation: 0, duration: 1.8, ease: 'elastic.out(1, 0.3)', immediateRender: false },
+          at + 0.45,
+        );
+    });
+
+    ScrollTrigger.create({
+      trigger: line,
+      start: 'top 75%',
+      once: true,
+      onEnter: () => entrance.play(),
+    });
+
+    /*
+     * Hover or keyboard focus: a bigger swing that settles back into the idle sway.
+     * Ignored until the entrance is over, so the two never fight.
+     */
+    swings.forEach((swing, i) => {
+      const card = swing.querySelector<HTMLElement>('.service-card');
+      if (!card) return;
+      let push = 1;
+      let swingTimeline: ReturnType<typeof gsap.timeline> | undefined;
+      const kick = (): void => {
+        if (entrance.progress() < 1) return;
+        const idle = idles[i];
+        idle?.pause();
+        swingTimeline?.kill(); // a new kick takes over from wherever the last one was
+        push = -push; // alternate the direction on each kick
+        swingTimeline = gsap
+          .timeline({ onComplete: () => idle?.restart() })
+          .to(swing, { rotation: 6 * push, duration: 0.25, ease: 'power2.out' })
+          .to(swing, { rotation: 0, duration: 1.6, ease: 'elastic.out(1, 0.3)' });
+      };
+      card.addEventListener('pointerenter', kick);
+      card.addEventListener('focus', kick);
+    });
+  }
+</script>
 
 <style>
   .services {
@@ -125,6 +233,11 @@ const dip = (i: number): number => {
     /* Hang at the height of the wire right above this card. */
     padding-block-start: calc(var(--wire-sag) * var(--dip));
     scroll-snap-align: center;
+  }
+
+  /* Animation layer (GSAP only, no CSS transforms): swings around the clothespin too. */
+  .service-swing {
+    transform-origin: 50% 0;
   }
 
   /* Everything hangs from the top of the clothespin, so it tilts around it. */
