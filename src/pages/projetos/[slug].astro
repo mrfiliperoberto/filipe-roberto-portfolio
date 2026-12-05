@@ -1,0 +1,194 @@
+---
+/*
+ * Case study page, one per published project (drafts get no page).
+ * A simple version for now: header, cover and the Markdown body. The full case study
+ * layout comes later.
+ */
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjects, type Project } from '../../lib/projects';
+import { withBase } from '../../lib/paths';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { title, category, client, year, summary, cover, coverAlt, tags } = project.data;
+const { Content } = await render(project);
+
+const categoryLabels = { design: 'Design', dev: 'Dev' } as const;
+const backHref = withBase('#work');
+---
+
+<BaseLayout title={title} description={summary}>
+  <main class="surface-paper section case">
+    <article class="container case-content" aria-labelledby="case-title">
+      <a class="case-back" href={backHref}>
+        <span aria-hidden="true">←</span> Voltar aos trabalhos
+      </a>
+
+      <header class="case-header">
+        <p class="case-category">{categoryLabels[category]}</p>
+        <h1 id="case-title">{title}</h1>
+        <p class="case-summary">{summary}</p>
+
+        <dl class="case-facts">
+          {client && (
+            <div>
+              <dt>Cliente</dt>
+              <dd>{client}</dd>
+            </div>
+          )}
+          <div>
+            <dt>Ano</dt>
+            <dd>{year}</dd>
+          </div>
+        </dl>
+
+        <ul class="case-tags" role="list" aria-label="Tags">
+          {tags.map((tag) => (
+            <li class="case-tag">{tag}</li>
+          ))}
+        </ul>
+      </header>
+
+      <figure class="case-cover">
+        <Image
+          src={cover}
+          alt={coverAlt}
+          widths={[640, 960, 1280, 1920]}
+          sizes="(min-width: 77rem) 72rem, 95vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </figure>
+
+      <div class="case-body">
+        <Content />
+      </div>
+
+      <a class="case-back" href={backHref}>
+        <span aria-hidden="true">←</span> Voltar aos trabalhos
+      </a>
+    </article>
+  </main>
+</BaseLayout>
+
+<style>
+  /* The page opens with a small link, not a big title: extra room to clear the fixed nav. */
+  .case {
+    padding-block-start: calc(var(--space-section) + var(--space-l));
+  }
+
+  .case-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+  }
+
+  .case-back {
+    align-self: start;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  /* -------------------------------------------------------------- Header */
+
+  .case-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .case-category {
+    order: -1; /* above the title on screen, after it in reading order */
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .case-summary {
+    max-inline-size: var(--measure);
+    font-size: var(--text-md);
+  }
+
+  .case-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-l);
+  }
+
+  .case-facts dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .case-facts dd {
+    margin: 0;
+    font-weight: var(--weight-medium);
+  }
+
+  .case-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .case-tag {
+    padding: var(--space-3xs) var(--space-s);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-pill);
+  }
+
+  /* --------------------------------------------------------------- Cover */
+
+  .case-cover {
+    overflow: hidden;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow-hard);
+  }
+
+  .case-cover img {
+    inline-size: 100%;
+  }
+
+  /* -------------------------------------------------------- Markdown body */
+
+  .case-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    max-inline-size: var(--measure);
+  }
+
+  .case-body :global(h2) {
+    margin-block-start: var(--space-l);
+    font-size: var(--text-xl);
+  }
+
+  .case-body :global(ul) {
+    padding-inline-start: var(--space-m);
+  }
+
+  .case-body :global(img) {
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-m);
+  }
+</style>
