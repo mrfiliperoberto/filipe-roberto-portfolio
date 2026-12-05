@@ -12,10 +12,10 @@ import type { ComponentProps } from 'astro/types';
 type Props = ComponentProps<typeof Image>;
 
 /*
- * The reading column, as measured: at most 50rem (65ch of the body font), otherwise the
- * screen minus the page gutters. Keep it in step with the column's max width.
+ * The reading column, as measured: at most 52.5rem (68ch of the body font, see
+ * CaseLayout), otherwise the screen minus the page gutters. Keep the two in step.
  */
-const CASE_BODY_SIZES = '(min-width: 56rem) 50rem, calc(100vw - 2.5rem)';
+const CASE_BODY_SIZES = '(min-width: 58rem) 52.5rem, calc(100vw - 2.5rem)';
 
 const props = Astro.props;
 ---

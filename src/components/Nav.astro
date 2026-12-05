@@ -265,11 +265,11 @@ const links: NavLink[] = [
   .nav-cta {
     margin-inline-start: var(--space-2xs);
     background-color: var(--color-highlight);
-    color: var(--color-ink);
+    color: var(--color-on-highlight);
   }
 
   .nav-cta:hover {
-    background-color: color-mix(in srgb, var(--color-highlight) 65%, var(--color-paper));
+    background-color: var(--color-highlight-hover);
   }
 
   /* ---------------------------------------------------------- Menu button */
@@ -378,7 +378,7 @@ const links: NavLink[] = [
 
   .menu-link[aria-current='location'] {
     background-color: var(--color-highlight);
-    color: var(--color-ink);
+    color: var(--color-on-highlight);
   }
 
   .menu-cta {
@@ -386,7 +386,7 @@ const links: NavLink[] = [
     padding: var(--space-s) var(--space-l);
     font-weight: var(--weight-medium);
     background-color: var(--color-highlight);
-    color: var(--color-ink);
+    color: var(--color-on-highlight);
   }
 
   /* ---------------------------------------------------------- Breakpoints */
