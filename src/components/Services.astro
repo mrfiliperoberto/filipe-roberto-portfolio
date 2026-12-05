@@ -8,6 +8,7 @@
  * (below about 1400px) the line becomes a horizontal carousel that snaps card by card.
  */
 import { services } from '../data/services';
+import { withBase } from '../lib/paths';
 import ServiceCard from './ServiceCard.astro';
 
 // A small tilt per card, so they look hung by hand. Repeats if more services are added.
@@ -68,6 +69,13 @@ const dip = (i: number): number => {
   <p class="container clothesline-hint" aria-hidden="true">
     ← Arraste para ver mais →
   </p>
+
+  <div class="container services-cta">
+    <p class="services-cta-text">Tem um projeto em mente?</p>
+    <a class="services-cta-button" href={withBase('#contact')}>
+      Vamos conversar
+    </a>
+  </div>
 </section>
 
 <script>
@@ -285,6 +293,45 @@ const dip = (i: number): number => {
     font-size: var(--text-sm);
     color: var(--color-text-muted);
     text-align: center;
+  }
+
+  /* ------------------------------------------------------------------ Closing */
+
+  .services-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-m);
+    margin-block-start: var(--space-2xl);
+    text-align: center;
+  }
+
+  .services-cta-text {
+    font-family: var(--font-mono);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  /* Same look as the hero's primary button. */
+  .services-cta-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 3rem;
+    padding: var(--space-xs) var(--space-m);
+    font-size: var(--text-base);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-snug);
+    text-decoration: none;
+    color: var(--color-ink);
+    background-color: var(--color-highlight);
+    border-radius: var(--radius-pill);
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .services-cta-button:hover {
+    color: var(--color-ink);
+    background-color: color-mix(in srgb, var(--color-highlight) 65%, var(--color-paper));
   }
 
   /* From here all five cards fit on screen: no scrolling, no hint. */
