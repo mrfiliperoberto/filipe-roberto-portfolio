@@ -102,10 +102,15 @@ const titleId = `service-${label}-title`;
 
   /*
    * The dot is decoration: the empty alt text keeps screen readers from announcing it.
-   * A non-breaking space glues it to the previous item, so a line never starts with a dot.
+   * It closes the previous item (inside its no-wrap), so a line never starts with a dot;
+   * the plain space before the next item is the only place a line may break.
    */
+  .service-deliverables li:not(:last-child)::after {
+    content: '\a0·' / '';
+  }
+
   .service-deliverables li + li::before {
-    content: '\a0· ' / '';
-    white-space: normal; /* the space after the dot is where lines may break */
+    content: ' ' / '';
+    white-space: normal;
   }
 </style>
