@@ -1,0 +1,3 @@
+# Gallery pieces: one entry per piece, keyed by its id (lowercase, no accents or spaces).
+# Fields and their meaning: see the `gallery` collection in src/content.config.ts.
+{}
