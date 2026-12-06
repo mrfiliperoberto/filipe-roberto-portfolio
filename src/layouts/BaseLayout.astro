@@ -35,6 +35,8 @@ interface Props {
   imageAlt?: string;
   /** og:type: "article" for a case study, "website" otherwise. */
   type?: 'website' | 'article';
+  /** Structured data for search engines (see src/lib/structured-data.ts). */
+  structuredData?: Record<string, unknown>;
 }
 
 const SITE_NAME = 'Filipe Roberto';
@@ -50,6 +52,7 @@ const {
   route,
   routeRest,
   type = 'website',
+  structuredData,
 } = Astro.props;
 
 // The same page in every language, for the switcher (paths) and hreflang (absolute URLs).
@@ -76,6 +79,9 @@ const previewAlt = useOwnImage ? (Astro.props.imageAlt ?? '') : t('site.shareAlt
 // One file: link previews need no srcset (layout 'none' opts out of the responsive default).
 const preview = await getImage({ src: previewSource, width: 1200, format: 'jpg', layout: 'none' });
 const otherLocales = alternates.filter((alternate) => alternate.locale !== locale);
+
+// JSON inside <script>: "<" escaped so no text in it can close the tag early.
+const structuredJson = structuredData && JSON.stringify(structuredData).replace(/</g, '\u003c');
 ---
 
 <!doctype html>
@@ -117,6 +123,7 @@ const otherLocales = alternates.filter((alternate) => alternate.locale !== local
     <meta property="og:image:height" content={String(preview.attributes.height)} />
     <meta property="og:image:alt" content={previewAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    {structuredJson && <script type="application/ld+json" set:html={structuredJson} />}
     <slot name="head" />
   </head>
   {/* id="top": target of the footer's "Voltar ao topo" link. */}

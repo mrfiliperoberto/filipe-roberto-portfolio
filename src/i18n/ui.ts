@@ -12,6 +12,7 @@ const pt = {
     'Portfólio de Filipe Roberto: identidade visual, motion design, edição de vídeo e desenvolvimento web.',
   'site.shareAlt':
     'Filipe Roberto: “Do traço ao código”. Identidade visual, motion e sites, com três trabalhos ao lado.',
+  'site.jobTitle': 'Designer e desenvolvedor web',
   'a11y.newTab': ' (abre em nova aba)',
   'a11y.skip': 'Pular para o conteúdo',
 
@@ -140,6 +141,7 @@ const en = {
     'Portfolio of Filipe Roberto: visual identity, motion design, video editing and web development.',
   'site.shareAlt':
     'Filipe Roberto: “From sketch to code”. Visual identity, motion and websites, with three works on the side.',
+  'site.jobTitle': 'Designer and web developer',
   'a11y.newTab': ' (opens in a new tab)',
   'a11y.skip': 'Skip to content',
 

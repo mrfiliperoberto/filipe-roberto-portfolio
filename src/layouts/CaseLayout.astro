@@ -7,7 +7,7 @@
  * whole page (nav, buttons, links, focus, selection), and the text on it is ink or white,
  * whichever contrasts more (computed at build time).
  */
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import CaseImage from '../components/CaseImage.astro';
@@ -20,6 +20,7 @@ import { toLocale } from '../i18n/config';
 import { localizePath } from '../i18n/routes';
 import { useTranslations } from '../i18n/ui';
 import { textColorOn } from '../lib/color';
+import { projectStructuredData } from '../lib/structured-data';
 
 interface Props {
   project: Project;
@@ -68,6 +69,17 @@ const accentVars = [
   `--color-on-highlight: var(--color-${onAccent});`,
   `--color-highlight-hover: color-mix(in srgb, ${accent} 65%, var(--color-${onAccent === 'ink' ? 'paper' : 'ink'}));`,
 ].join(' ');
+
+// Structured data: the project as a creative work, with the cover as its image (not SVG).
+const structuredImage =
+  cover.format === 'svg'
+    ? undefined
+    : await getImage({ src: cover, width: 1200, format: 'jpg', layout: 'none' });
+const structuredData = projectStructuredData(
+  project,
+  locale,
+  structuredImage && new URL(structuredImage.src, Astro.site).href,
+);
 ---
 
 {/* Link previews use the cover (BaseLayout falls back to the share image for SVG covers). */}
@@ -79,6 +91,7 @@ const accentVars = [
   image={cover}
   imageAlt={coverAlt}
   type="article"
+  structuredData={structuredData}
 >
   <style slot="head" is:inline set:html={`html:root { ${accentVars} }`} />
 

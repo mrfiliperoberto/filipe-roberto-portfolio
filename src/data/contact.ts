@@ -53,3 +53,6 @@ export function getContactChannels(locale: Locale): readonly ContactChannel[] {
 
 /** The e-mail address on its own, for the copy button. */
 export const contactEmail = email;
+
+/** Profile pages elsewhere, for structured data (sameAs). */
+export const profileUrls = [`https://github.com/${githubUser}`];
