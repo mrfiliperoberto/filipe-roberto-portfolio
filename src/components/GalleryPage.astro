@@ -63,8 +63,10 @@ const sizes =
       </header>
 
       <ul class="pieces" role="list" data-pieces>
-        {pieces.map((piece) => {
+        {pieces.map((piece, index) => {
           const { id, data, large } = piece;
+          // The first piece is the largest thing on screen at load: fetch it right away.
+          const first = index === 0;
           return (
             <li class="piece" data-category={data.category}>
               <figure class="piece-figure">
@@ -82,7 +84,8 @@ const sizes =
                     alt={data.alt}
                     widths={[360, 540, 720, 1080]}
                     sizes={sizes}
-                    loading="lazy"
+                    loading={first ? 'eager' : 'lazy'}
+                    fetchpriority={first ? 'high' : undefined}
                   />
                 </a>
                 {data.aiAssisted && <AiBadge class="piece-badge" />}
