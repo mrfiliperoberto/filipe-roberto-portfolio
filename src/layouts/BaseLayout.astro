@@ -1,4 +1,6 @@
 ---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import Intro from '../components/Intro.astro';
@@ -9,6 +11,8 @@ import { withBase } from '../lib/paths';
 import { defaultLocale, localeInfo, locales, toLocale } from '../i18n/config';
 import { localizePath, type Route } from '../i18n/routes';
 import { useTranslations } from '../i18n/ui';
+import sharePt from '../assets/images/og/share-pt.png';
+import shareEn from '../assets/images/og/share-en.png';
 
 interface Props {
   /** Page title. Rendered as "Title — Filipe Roberto"; omit on the home page. */
@@ -25,6 +29,12 @@ interface Props {
   route?: Route;
   /** Rest of the path after the route, e.g. a project's "lipedios/". */
   routeRest?: string;
+  /** Link preview image (1200px wide or more works best); defaults to the site's share image. */
+  image?: ImageMetadata;
+  /** Describes `image` for screen readers in link previews. */
+  imageAlt?: string;
+  /** og:type: "article" for a case study, "website" otherwise. */
+  type?: 'website' | 'article';
 }
 
 const SITE_NAME = 'Filipe Roberto';
@@ -33,7 +43,14 @@ const SITE_NAME = 'Filipe Roberto';
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 
-const { title, description = t('site.description'), intro = false, route, routeRest } = Astro.props;
+const {
+  title,
+  description = t('site.description'),
+  intro = false,
+  route,
+  routeRest,
+  type = 'website',
+} = Astro.props;
 
 // The same page in every language, for the switcher (paths) and hreflang (absolute URLs).
 const alternates = route
@@ -43,6 +60,22 @@ const absolute = (path: string): string => new URL(path, Astro.site).href;
 const defaultAlternate = alternates.find((alternate) => alternate.locale === defaultLocale);
 
 const pageTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
+
+// The page's own address: the one search engines should list, and the one previews link to.
+const canonical = absolute(Astro.url.pathname);
+
+/*
+ * Link previews (WhatsApp, LinkedIn, X...): the page's image, or the share image of its
+ * language (src/assets/images/og/). Sent as a 1200px JPEG: SVGs are not accepted by most
+ * previews, so an SVG image falls back to the share image too.
+ */
+const shareImages = { pt: sharePt, en: shareEn } as const;
+const useOwnImage = Astro.props.image && Astro.props.image.format !== 'svg';
+const previewSource = useOwnImage ? Astro.props.image! : shareImages[locale];
+const previewAlt = useOwnImage ? (Astro.props.imageAlt ?? '') : t('site.shareAlt');
+// One file: link previews need no srcset (layout 'none' opts out of the responsive default).
+const preview = await getImage({ src: previewSource, width: 1200, format: 'jpg', layout: 'none' });
+const otherLocales = alternates.filter((alternate) => alternate.locale !== locale);
 ---
 
 <!doctype html>
@@ -52,6 +85,7 @@ const pageTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#111111" />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="icon" href={withBase('/favicon.ico')} />
@@ -69,6 +103,20 @@ const pageTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
     {defaultAlternate && (
       <link rel="alternate" hreflang="x-default" href={absolute(defaultAlternate.href)} />
     )}
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={localeInfo[locale].ogLocale} />
+    {otherLocales.map((alternate) => (
+      <meta property="og:locale:alternate" content={localeInfo[alternate.locale].ogLocale} />
+    ))}
+    <meta property="og:image" content={absolute(preview.src)} />
+    <meta property="og:image:width" content={String(preview.attributes.width)} />
+    <meta property="og:image:height" content={String(preview.attributes.height)} />
+    <meta property="og:image:alt" content={previewAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <slot name="head" />
   </head>
   {/* id="top": target of the footer's "Voltar ao topo" link. */}
