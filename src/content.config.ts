@@ -63,27 +63,48 @@ const projectsEn = defineCollection({
  * Gallery: standalone pieces that don't become a case study (posts, thumbnails,
  * illustrations, mockups). They have no body text, so they all live in one YAML file,
  * src/content/gallery.yaml, one entry per piece; the entry's key is its id.
+ * The texts are in Portuguese, with their English version under `en`.
  */
 const gallery = defineCollection({
   loader: file('src/content/gallery.yaml'),
   schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      /** Relative to the YAML file, e.g. ../assets/images/gallery/peca.png */
-      image: image(),
-      alt: z.string(),
-      category: z.enum(['social', 'thumbnail', 'ilustracao', 'mockup', 'branding']),
-      client: z.string().optional(),
-      year: z.number().int().optional(),
-      /** Made with the help of AI: shown with a badge. */
-      aiAssisted: z.boolean().default(false),
-      /** What the AI did, e.g. "Fundo gerado com IA, composição e tipografia minhas". */
-      aiNote: z.string().optional(),
-      /** Featured pieces appear in the fan on the home page. */
-      featured: z.boolean().default(false),
-      /** Position in the gallery, lowest first. */
-      order: z.number(),
-    }),
+    z
+      .object({
+        title: z.string(),
+        /** Relative to the YAML file, e.g. ../assets/images/gallery/peca.png */
+        image: image(),
+        alt: z.string(),
+        category: z.enum(['social', 'thumbnail', 'ilustracao', 'mockup', 'branding']),
+        client: z.string().optional(),
+        year: z.number().int().optional(),
+        /** Made with the help of AI: shown with a badge. */
+        aiAssisted: z.boolean().default(false),
+        /** What the AI did, e.g. "Fundo gerado com IA, composição e tipografia minhas". */
+        aiNote: z.string().optional(),
+        /** Featured pieces appear in the fan on the home page. */
+        featured: z.boolean().default(false),
+        /** Position in the gallery, lowest first. */
+        order: z.number(),
+        /** The same words in English (the client and the AI note only if the piece has them). */
+        en: z.object({
+          title: z.string(),
+          alt: z.string(),
+          client: z.string().optional(),
+          aiNote: z.string().optional(),
+        }),
+      })
+      // Every text the piece shows in Portuguese has an English version too.
+      .superRefine((data, context) => {
+        for (const field of ['client', 'aiNote'] as const) {
+          if (data[field] && !data.en[field]) {
+            context.addIssue({
+              code: 'custom',
+              path: ['en', field],
+              message: `The piece has a ${field}: add its English version under en.`,
+            });
+          }
+        }
+      }),
 });
 
 export const collections = { projects, projectsEn, gallery };

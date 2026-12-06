@@ -17,7 +17,7 @@ import Filter from '../components/Filter.astro';
 import GalleryPieceDetails from '../components/GalleryPieceDetails.astro';
 import Lightbox from '../components/Lightbox.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { galleryCategoryLabels, getGalleryItems, type GalleryCategory } from '../lib/gallery';
+import { galleryCategories, getGalleryCategoryLabels, getGalleryItems } from '../lib/gallery';
 import { getLightboxImage } from '../lib/lightbox-image';
 
 const items = await getGalleryItems();
@@ -25,7 +25,8 @@ const pieces = await Promise.all(
   items.map(async (item) => ({ ...item, large: await getLightboxImage(item.data.image) })),
 );
 
-const categories = (Object.keys(galleryCategoryLabels) as GalleryCategory[]).filter((category) =>
+const galleryCategoryLabels = getGalleryCategoryLabels('pt');
+const categories = galleryCategories.filter((category) =>
   items.some((item) => item.data.category === category),
 );
 const filters = [

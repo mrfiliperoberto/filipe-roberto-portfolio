@@ -1,6 +1,6 @@
 # Gallery pieces: one entry per piece, keyed by its id (lowercase, no accents or spaces).
 # Fields and their meaning: see the `gallery` collection in src/content.config.ts.
-# Image paths are relative to this file.
+# Image paths are relative to this file. Each piece's texts in English go under `en`.
 
 copa-verde-azul:
   title: Copa Verde-Azul
@@ -11,6 +11,10 @@ copa-verde-azul:
   year: 2025
   featured: true
   order: 1
+  en:
+    title: Copa Verde-Azul
+    alt: Promotional post for the Copa Verde-Azul tournament, with the date, the time and a player celebrating.
+    client: Academia de Inglês Washington, in partnership with Matriz Cursos (internship)
 
 garota-com-flores:
   title: Garota com flores
@@ -22,6 +26,10 @@ garota-com-flores:
   aiAssisted: true
   featured: true
   order: 2
+  en:
+    title: Girl with flowers
+    alt: Yellow and black illustration of a girl with flowers in her hair.
+    client: Personal project
 
 vita-logotipo:
   title: Vita, logotipo
@@ -32,6 +40,10 @@ vita-logotipo:
   year: 2025
   featured: true
   order: 3
+  en:
+    title: Vita, logo
+    alt: Vita logo, with two leaves and the slogan “O natural é essencial” (the natural is essential).
+    client: Hiring test for Agência Kife
 
 vita-frasco:
   title: Vita, frasco
@@ -44,6 +56,11 @@ vita-frasco:
   aiNote: Mockup gerado com IA; logotipo e rótulo criados por mim.
   featured: true
   order: 4
+  en:
+    title: Vita, bottle
+    alt: Vita bottle on a yellow background, with the shadow of leaves.
+    client: Hiring test for Agência Kife
+    aiNote: AI-generated mockup; logo and label designed by me.
 
 vita-bisnaga:
   title: Vita, bisnaga
@@ -56,3 +73,8 @@ vita-bisnaga:
   aiNote: Mockup gerado com IA; logotipo e rótulo criados por mim.
   featured: true
   order: 5
+  en:
+    title: Vita, tube
+    alt: Hand holding a tube of Vita cream over light fabric.
+    client: Hiring test for Agência Kife
+    aiNote: AI-generated mockup; logo and label designed by me.

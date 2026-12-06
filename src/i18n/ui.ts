@@ -32,6 +32,12 @@ const pt = {
   'contact.whatsapp.message': 'Olá, Filipe! Vi seu portfólio e quero conversar sobre um projeto.',
   'contact.github.label': 'GitHub',
   'contact.github.action': 'Ver GitHub',
+
+  'gallery.category.social': 'Social media',
+  'gallery.category.thumbnail': 'Thumbnails',
+  'gallery.category.ilustracao': 'Ilustração',
+  'gallery.category.mockup': 'Mockups',
+  'gallery.category.branding': 'Branding',
 } as const;
 
 const en = {
@@ -60,6 +66,12 @@ const en = {
     "Hi Filipe! I saw your portfolio and I'd like to talk about a project.",
   'contact.github.label': 'GitHub',
   'contact.github.action': 'See GitHub',
+
+  'gallery.category.social': 'Social media',
+  'gallery.category.thumbnail': 'Thumbnails',
+  'gallery.category.ilustracao': 'Illustration',
+  'gallery.category.mockup': 'Mockups',
+  'gallery.category.branding': 'Branding',
 } as const satisfies Record<keyof typeof pt, string>;
 
 export type UiKey = keyof typeof pt;
