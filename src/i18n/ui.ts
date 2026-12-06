@@ -10,13 +10,56 @@ import type { Locale } from './config';
 const pt = {
   'site.description':
     'Portfólio de Filipe Roberto: identidade visual, motion design, edição de vídeo e desenvolvimento web.',
-  'language.switch': 'Idioma',
+  'a11y.newTab': ' (abre em nova aba)',
+
+  'nav.label': 'Principal',
+  'nav.home': 'Filipe Roberto, voltar ao início',
+  'nav.about': 'Sobre',
+  'nav.services': 'Serviços',
+  'nav.work': 'Trabalhos',
+  'nav.contact': 'Contato',
+  'nav.cta': 'Vamos conversar',
+  'nav.menu': 'Menu',
+
+  'footer.tagline': 'Identidade visual, motion e sites.',
+  'footer.contact': 'Contato',
+  'footer.top': 'Voltar ao topo',
+
+  'contact.email.label': 'E-mail',
+  'contact.email.action': 'Enviar e-mail',
+  'contact.whatsapp.label': 'WhatsApp',
+  'contact.whatsapp.action': 'Chamar no WhatsApp',
+  'contact.whatsapp.message': 'Olá, Filipe! Vi seu portfólio e quero conversar sobre um projeto.',
+  'contact.github.label': 'GitHub',
+  'contact.github.action': 'Ver GitHub',
 } as const;
 
 const en = {
   'site.description':
     'Portfolio of Filipe Roberto: visual identity, motion design, video editing and web development.',
-  'language.switch': 'Language',
+  'a11y.newTab': ' (opens in a new tab)',
+
+  'nav.label': 'Main',
+  'nav.home': 'Filipe Roberto, back to the top',
+  'nav.about': 'About',
+  'nav.services': 'Services',
+  'nav.work': 'Work',
+  'nav.contact': 'Contact',
+  'nav.cta': "Let's talk",
+  'nav.menu': 'Menu',
+
+  'footer.tagline': 'Visual identity, motion and websites.',
+  'footer.contact': 'Contact',
+  'footer.top': 'Back to top',
+
+  'contact.email.label': 'Email',
+  'contact.email.action': 'Send an email',
+  'contact.whatsapp.label': 'WhatsApp',
+  'contact.whatsapp.action': 'Message on WhatsApp',
+  'contact.whatsapp.message':
+    "Hi Filipe! I saw your portfolio and I'd like to talk about a project.",
+  'contact.github.label': 'GitHub',
+  'contact.github.action': 'See GitHub',
 } as const satisfies Record<keyof typeof pt, string>;
 
 export type UiKey = keyof typeof pt;

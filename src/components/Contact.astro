@@ -8,7 +8,10 @@
  * hand, with a "Copiar" button for visitors without an e-mail app. The copy button needs
  * JavaScript and the Clipboard API, so it stays hidden until the script finds them.
  */
-import { contactChannels, contactEmail } from '../data/contact';
+import { getContactChannels, contactEmail } from '../data/contact';
+import { toLocale } from '../i18n/config';
+
+const contactChannels = getContactChannels(toLocale(Astro.currentLocale));
 ---
 
 <section id="contact" class="surface-paper section" aria-labelledby="contact-title">

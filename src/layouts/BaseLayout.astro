@@ -5,7 +5,8 @@ import Intro from '../components/Intro.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { withBase } from '../lib/paths';
-import { localeInfo, toLocale } from '../i18n/config';
+import { defaultLocale, localeInfo, locales, toLocale } from '../i18n/config';
+import { localizePath, type Route } from '../i18n/routes';
 import { useTranslations } from '../i18n/ui';
 
 interface Props {
@@ -15,6 +16,14 @@ interface Props {
   description?: string;
   /** Play the animated intro on this page (first visit of the session only). */
   intro?: boolean;
+  /**
+   * Which page this is, when it exists in every language: the language switcher and the
+   * hreflang links then point to its other versions. Leave it out on pages with no
+   * translation (they get neither).
+   */
+  route?: Route;
+  /** Rest of the path after the route, e.g. a project's "lipedios/". */
+  routeRest?: string;
 }
 
 const SITE_NAME = 'Filipe Roberto';
@@ -23,7 +32,14 @@ const SITE_NAME = 'Filipe Roberto';
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 
-const { title, description = t('site.description'), intro = false } = Astro.props;
+const { title, description = t('site.description'), intro = false, route, routeRest } = Astro.props;
+
+// The same page in every language, for the switcher (paths) and hreflang (absolute URLs).
+const alternates = route
+  ? locales.map((code) => ({ locale: code, href: localizePath(code, route, routeRest) }))
+  : [];
+const absolute = (path: string): string => new URL(path, Astro.site).href;
+const defaultAlternate = alternates.find((alternate) => alternate.locale === defaultLocale);
 
 const pageTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
 ---
@@ -41,12 +57,22 @@ const pageTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
     <meta name="generator" content={Astro.generator} />
     {/* Navigation between pages without a full reload, animated with view transitions. */}
     <ClientRouter />
+    {alternates.map((alternate) => (
+      <link
+        rel="alternate"
+        hreflang={localeInfo[alternate.locale].htmlLang}
+        href={absolute(alternate.href)}
+      />
+    ))}
+    {defaultAlternate && (
+      <link rel="alternate" hreflang="x-default" href={absolute(defaultAlternate.href)} />
+    )}
     <slot name="head" />
   </head>
   {/* id="top": target of the footer's "Voltar ao topo" link. */}
   <body id="top">
     {intro && <Intro />}
-    <Nav />
+    <Nav alternates={alternates} />
     <slot />
     <Footer />
   </body>
