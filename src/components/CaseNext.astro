@@ -6,26 +6,30 @@
  * The card wears the next project's color, a preview of the page it leads to.
  */
 import { Image } from 'astro:assets';
+import { toLocale } from '../i18n/config';
+import { localizePath } from '../i18n/routes';
+import { useTranslations } from '../i18n/ui';
 import type { Project } from '../lib/projects';
-import { withBase } from '../lib/paths';
 
 interface Props {
   project: Project;
 }
 
 const { project } = Astro.props;
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
 const { title, category, year, cover, accent } = project.data;
 
 const categoryLabels = { design: 'Design', dev: 'Dev' } as const;
 ---
 
-<nav class="surface-ink case-next" aria-label="Mais projetos">
+<nav class="surface-ink case-next" aria-label={t('case.next.label')}>
   <div class="container case-next-inner">
     <article class="next-card" style={{ '--accent': accent }}>
       <div class="next-text">
         <h2 class="next-title">
-          <a class="next-link" href={withBase(`projetos/${project.id}/`)}>
-            <span class="visually-hidden">Próximo projeto: </span>
+          <a class="next-link" href={localizePath(locale, 'projects', `${project.id}/`)}>
+            <span class="visually-hidden">{t('case.next.title')}: </span>
             {title}
           </a>
           <span class="next-arrow" aria-hidden="true">
@@ -33,7 +37,7 @@ const categoryLabels = { design: 'Design', dev: 'Dev' } as const;
           </span>
         </h2>
         <p class="next-label" aria-hidden="true">
-          Próximo projeto
+          {t('case.next.title')}
         </p>
         <p class="next-meta">
           <span>{categoryLabels[category]}</span>
@@ -53,8 +57,8 @@ const categoryLabels = { design: 'Design', dev: 'Dev' } as const;
       </div>
     </article>
 
-    <a class="next-back" href={withBase('#work')}>
-      <span aria-hidden="true">←</span> Voltar aos trabalhos
+    <a class="next-back" href={localizePath(locale, 'home', '#work')}>
+      <span aria-hidden="true">←</span> {t('case.back')}
     </a>
   </div>
 </nav>

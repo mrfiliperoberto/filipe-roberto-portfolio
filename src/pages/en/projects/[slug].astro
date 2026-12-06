@@ -1,0 +1,20 @@
+---
+/*
+ * Case study page in English (/en/projects/<slug>/), one per published project (drafts get no
+ * page). The page itself, case body included, is CaseLayout.
+ */
+import type { GetStaticPaths } from 'astro';
+import CaseLayout from '../../../layouts/CaseLayout.astro';
+import { getProjectPaths, type Project } from '../../../lib/projects';
+
+export const getStaticPaths = (() => getProjectPaths('en')) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+  next?: Project;
+}
+
+const { project, next } = Astro.props;
+---
+
+<CaseLayout project={project} next={next} />

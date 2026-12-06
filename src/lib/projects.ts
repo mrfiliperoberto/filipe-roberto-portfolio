@@ -39,3 +39,18 @@ export async function getProjects(locale: Locale = defaultLocale): Promise<Proje
     };
   });
 }
+
+/**
+ * The case study pages of one language, for getStaticPaths: one per published project, each
+ * with the next project in the grid's order (the last one leads back to the first).
+ */
+export async function getProjectPaths(locale: Locale) {
+  const projects = await getProjects(locale);
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      next: projects.length > 1 ? projects[(i + 1) % projects.length] : undefined,
+    },
+  }));
+}
