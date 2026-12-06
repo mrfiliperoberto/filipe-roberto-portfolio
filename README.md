@@ -53,7 +53,7 @@ The site is served from the `/filipe-roberto-portfolio` subpath on GitHub Pages,
 
 ## Design tokens
 
-All tokens are CSS custom properties in [`src/styles/tokens.css`](src/styles/tokens.css): colors, fonts, a fluid type scale, spacing, radii, shadows, transitions and container widths. A temporary visual reference lives at `/styleguide` (not indexed by search engines).
+All tokens are CSS custom properties in [`src/styles/tokens.css`](src/styles/tokens.css): colors, fonts, a fluid type scale, spacing, radii, shadows, transitions and container widths.
 
 ### Palette
 

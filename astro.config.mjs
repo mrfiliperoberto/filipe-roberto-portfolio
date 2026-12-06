@@ -33,14 +33,7 @@ function withLanguageVersions(item) {
 export default defineConfig({
   site,
   base,
-  integrations: [
-    mdx(),
-    sitemap({
-      // The style guide is a temporary internal page.
-      filter: (page) => !page.includes('/styleguide/'),
-      serialize: withLanguageVersions,
-    }),
-  ],
+  integrations: [mdx(), sitemap({ serialize: withLanguageVersions })],
   /*
    * Portuguese at the root (unchanged URLs), English under /en/.
    * Page names are translated per language in src/i18n/routes.ts.
