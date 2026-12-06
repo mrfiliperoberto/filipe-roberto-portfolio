@@ -179,6 +179,15 @@ a:hover {
   box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-ink);
 }
 
+/*
+ * The page's <main> takes focus from the skip link (tabindex="-1"); a ring around the
+ * whole page would only be noise.
+ */
+main:focus {
+  outline: none;
+  box-shadow: none;
+}
+
 /* Highlighter: the highlight color with its own text color (ink, unless a case study says otherwise). */
 ::selection {
   background-color: var(--color-highlight);

@@ -94,7 +94,7 @@ const pageUrl = new URL(Astro.url.pathname, site).href;
     )}
   </Fragment>
 
-  <main class="case">
+  <main id="main" class="case" tabindex="-1">
     <header class="surface-ink case-header">
       <div class="container case-header-inner">
         <a class="case-back" href={localizePath(locale, 'home', '#work')}>

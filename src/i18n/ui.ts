@@ -11,6 +11,7 @@ const pt = {
   'site.description':
     'Portfólio de Filipe Roberto: identidade visual, motion design, edição de vídeo e desenvolvimento web.',
   'a11y.newTab': ' (abre em nova aba)',
+  'a11y.skip': 'Pular para o conteúdo',
 
   'nav.label': 'Principal',
   'nav.home': 'Filipe Roberto, voltar ao início',
@@ -136,6 +137,7 @@ const en = {
   'site.description':
     'Portfolio of Filipe Roberto: visual identity, motion design, video editing and web development.',
   'a11y.newTab': ' (opens in a new tab)',
+  'a11y.skip': 'Skip to content',
 
   'nav.label': 'Main',
   'nav.home': 'Filipe Roberto, back to the top',
