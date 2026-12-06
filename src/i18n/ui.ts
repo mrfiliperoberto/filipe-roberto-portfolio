@@ -81,6 +81,14 @@ const pt = {
 
   'gallery.title': 'Galeria',
   'gallery.lead': 'Peças avulsas: posts, thumbnails, ilustrações e mockups.',
+  'gallery.description':
+    'Peças avulsas de Filipe Roberto: posts para redes sociais, thumbnails, ilustrações, mockups e branding.',
+  'gallery.filter.all': 'Todas',
+  'gallery.count.one': '1 peça',
+  'gallery.count.other': '{count} peças',
+  'gallery.status.category': 'Mostrando {items} de {category}.',
+  'gallery.status.all': 'Mostrando todas as {items}.',
+  'gallery.lightbox': 'Peças ampliadas',
   'gallery.fan.cta': 'Ver galeria completa',
   'gallery.fan.lightbox': 'Peças em destaque',
   'gallery.ai': 'Feito com IA',
@@ -183,6 +191,14 @@ const en = {
 
   'gallery.title': 'Gallery',
   'gallery.lead': 'Standalone pieces: posts, thumbnails, illustrations and mockups.',
+  'gallery.description':
+    'Standalone pieces by Filipe Roberto: social media posts, thumbnails, illustrations, mockups and branding.',
+  'gallery.filter.all': 'All',
+  'gallery.count.one': '1 piece',
+  'gallery.count.other': '{count} pieces',
+  'gallery.status.category': 'Showing {items} in {category}.',
+  'gallery.status.all': 'Showing all {items}.',
+  'gallery.lightbox': 'Enlarged pieces',
   'gallery.fan.cta': 'See the full gallery',
   'gallery.fan.lightbox': 'Featured pieces',
   'gallery.ai': 'Made with AI',
