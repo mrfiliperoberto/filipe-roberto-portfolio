@@ -28,7 +28,7 @@ interface Props {
 }
 
 const { project, next } = Astro.props;
-const { Content } = await render(project);
+const { Content } = await render(project.entry);
 
 const mdxComponents = { img: CaseImage, Palette, Gallery, VideoEmbed };
 ---

@@ -6,9 +6,10 @@ import { z } from 'astro/zod';
  * Projects: one Markdown (.md) or MDX (.mdx) file per project in src/content/projects/.
  * The file name is the project's slug (formacao-tatica.mdx → /projetos/formacao-tatica).
  * MDX lets a case study use components in its body.
+ * Only the files at the top of the folder: the English versions live in en/ (see below).
  */
 const projects = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
+  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/projects' }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
@@ -41,6 +42,24 @@ const projects = defineCollection({
 });
 
 /*
+ * English versions of the projects: src/content/projects/en/<slug>.md(x), same file name as
+ * the Portuguese one. They hold only what is written in words (the fields below and the
+ * body); cover, color, links, order and the rest come from the Portuguese file.
+ * Every published project needs one (checked in src/lib/projects.ts); drafts don't.
+ */
+const projectsEn = defineCollection({
+  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/projects/en' }),
+  schema: z.object({
+    title: z.string(),
+    client: z.string().optional(),
+    summary: z.string(),
+    coverAlt: z.string(),
+    tags: z.array(z.string()),
+    role: z.string().optional(),
+  }),
+});
+
+/*
  * Gallery: standalone pieces that don't become a case study (posts, thumbnails,
  * illustrations, mockups). They have no body text, so they all live in one YAML file,
  * src/content/gallery.yaml, one entry per piece; the entry's key is its id.
@@ -67,4 +86,4 @@ const gallery = defineCollection({
     }),
 });
 
-export const collections = { projects, gallery };
+export const collections = { projects, projectsEn, gallery };
