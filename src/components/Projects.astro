@@ -7,28 +7,41 @@
  * Category filter (Filter.astro + src/lib/filter.ts): only when the published projects
  * cover more than one category (a filter with a single option would lead to an empty grid).
  */
+import { toLocale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
 import { getProjects } from '../lib/projects';
 import Filter from './Filter.astro';
 import ProjectCard from './ProjectCard.astro';
 
-const projects = await getProjects();
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const projects = await getProjects(locale);
 
 const categoryLabels = { design: 'Design', dev: 'Dev' } as const;
 const categories = (Object.keys(categoryLabels) as (keyof typeof categoryLabels)[]).filter(
   (category) => projects.some((project) => project.data.category === category),
 );
 const filters = [
-  { value: 'all', label: 'Todos' },
+  { value: 'all', label: t('projects.filter.all') },
   ...categories.map((category) => ({ value: category, label: categoryLabels[category] })),
 ];
 ---
 
-<section id="work" class="surface-paper section" aria-labelledby="work-title">
+{/* The script builds the filter's announcements from these templates. */}
+<section
+  id="work"
+  class="surface-paper section"
+  aria-labelledby="work-title"
+  data-count-one={t('projects.count.one')}
+  data-count-other={t('projects.count.other')}
+  data-status-category={t('projects.status.category')}
+  data-status-all={t('projects.status.all')}
+>
   <div class="container">
     <div class="projects-header">
-      <h2 id="work-title">Trabalhos</h2>
+      <h2 id="work-title">{t('projects.title')}</h2>
 
-      {categories.length > 1 && <Filter label="Filtrar por categoria" options={filters} />}
+      {categories.length > 1 && <Filter label={t('filter.label')} options={filters} />}
     </div>
 
     <ul class="projects-grid" role="list">
@@ -55,7 +68,7 @@ const filters = [
     const group = section?.querySelector<HTMLElement>('[data-filter-group]');
     const status = section?.querySelector<HTMLElement>('[data-filter-status]');
     const list = section?.querySelector<HTMLElement>('.projects-grid');
-    if (!group || !status || !list) return;
+    if (!section || !group || !status || !list) return;
 
     return setupFilter({
       group,
@@ -63,8 +76,14 @@ const filters = [
       list,
       items: [...list.querySelectorAll<HTMLElement>('.project-item')],
       describe: (count, label) => {
-        const projects = count === 1 ? '1 projeto' : `${count} projetos`;
-        return label ? `Mostrando ${projects} de ${label}.` : `Mostrando todos os ${projects}.`;
+        const texts = section.dataset;
+        const items = (count === 1 ? texts.countOne : texts.countOther)!.replace(
+          '{count}',
+          String(count),
+        );
+        return label
+          ? texts.statusCategory!.replace('{items}', items).replace('{category}', label)
+          : texts.statusAll!.replace('{items}', items);
       },
       signal,
     });

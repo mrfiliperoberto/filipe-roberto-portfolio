@@ -7,9 +7,15 @@
  * at the height of the wire above it, slightly tilted. When the cards do not fit on screen
  * (below about 1400px) the line becomes a horizontal carousel that snaps card by card.
  */
-import { services } from '../data/services';
-import { withBase } from '../lib/paths';
+import { getServices } from '../data/services';
+import { toLocale } from '../i18n/config';
+import { localizePath } from '../i18n/routes';
+import { useTranslations } from '../i18n/ui';
 import ServiceCard from './ServiceCard.astro';
+
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const services = getServices(locale);
 
 // A small tilt per card, so they look hung by hand. Repeats if more services are added.
 const tilts = [-3, 2, -1.5, 3, -2];
@@ -26,7 +32,7 @@ const dip = (i: number): number => {
 
 <section id="services" class="surface-ink section services" aria-labelledby="services-title">
   <div class="container">
-    <h2 id="services-title">Serviços</h2>
+    <h2 id="services-title">{t('services.title')}</h2>
   </div>
 
   <div class="clothesline" role="region" aria-labelledby="services-title">
@@ -67,13 +73,13 @@ const dip = (i: number): number => {
 
   {/* Shown only while the cards overflow: tells touch and mouse users the line scrolls. */}
   <p class="container clothesline-hint" aria-hidden="true">
-    ← Arraste para ver mais →
+    {t('services.hint')}
   </p>
 
   <div class="container services-cta">
-    <p class="services-cta-text">Tem um projeto em mente?</p>
-    <a class="button button-primary" href={withBase('#contact')}>
-      Vamos conversar
+    <p class="services-cta-text">{t('services.cta')}</p>
+    <a class="button button-primary" href={localizePath(locale, 'home', '#contact')}>
+      {t('nav.cta')}
     </a>
   </div>
 </section>

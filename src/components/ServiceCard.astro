@@ -4,6 +4,8 @@
  * The tone sets the card background; text is always ink.
  */
 import type { Service } from '../data/services';
+import { toLocale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
 
 interface Props {
   service: Service;
@@ -15,6 +17,7 @@ interface Props {
 const { service, number, tone } = Astro.props;
 const label = String(number).padStart(2, '0');
 const titleId = `service-${label}-title`;
+const t = useTranslations(toLocale(Astro.currentLocale));
 ---
 
 {/*
@@ -30,7 +33,7 @@ const titleId = `service-${label}-title`;
     {service.title}
   </h3>
   <p class="service-description">{service.description}</p>
-  <ul class="service-deliverables" role="list" aria-label="Entregas">
+  <ul class="service-deliverables" role="list" aria-label={t('services.deliverables')}>
     {service.deliverables.map((item) => (
       <li>{item}</li>
     ))}

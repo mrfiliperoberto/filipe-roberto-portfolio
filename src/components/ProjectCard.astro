@@ -5,8 +5,9 @@
  * as the link's name (the rest is read as plain text).
  */
 import { Image } from 'astro:assets';
+import { toLocale } from '../i18n/config';
+import { localizePath } from '../i18n/routes';
 import type { Project } from '../lib/projects';
-import { withBase } from '../lib/paths';
 
 interface Props {
   project: Project;
@@ -17,6 +18,7 @@ const { title, category, year, summary, cover, tags, accent, featured } = projec
 
 const categoryLabels = { design: 'Design', dev: 'Dev' } as const;
 const titleId = `project-${project.id}-title`;
+const href = localizePath(toLocale(Astro.currentLocale), 'projects', `${project.id}/`);
 
 /*
  * Rendered widths: the grid is one column on phones, two from 48rem and three from 64rem
@@ -42,7 +44,7 @@ const sizes = featured
 
   <div class="project-body">
     <h3 id={titleId} class="project-title">
-      <a class="project-link" href={withBase(`projetos/${project.id}/`)}>
+      <a class="project-link" href={href}>
         {title}
       </a>
     </h3>
