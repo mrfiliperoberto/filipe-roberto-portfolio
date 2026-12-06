@@ -55,6 +55,7 @@ const pageTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
     <meta name="theme-color" content="#111111" />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="icon" href={withBase('/favicon.ico')} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
     <meta name="generator" content={Astro.generator} />
     {/* Navigation between pages without a full reload, animated with view transitions. */}
     <ClientRouter />

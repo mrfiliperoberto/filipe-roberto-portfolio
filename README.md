@@ -33,7 +33,7 @@ npm run format:check  # check formatting without changing files
 ## Project structure
 
 ```text
-public/                 Static files served as-is (favicon, robots.txt)
+public/                 Static files served as-is (favicons)
 src/
 ├── assets/images/      Images optimized at build time
 ├── components/         Reusable Astro components
