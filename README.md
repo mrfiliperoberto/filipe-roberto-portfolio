@@ -234,7 +234,7 @@ The schema checks every field when the site builds: a missing cover, an unknown 
 All / Design / Dev buttons above the grid, with `aria-pressed`; each change is announced to screen readers through an `aria-live` region.
 
 - Cards slide to their new places with GSAP Flip, loaded only when motion is allowed; with `prefers-reduced-motion` the change is instant.
-- Without JavaScript the filter is hidden and every project is listed.
+- Without JavaScript the filter is hidden (by a `<noscript>` style) and every project is listed. With JavaScript it is there from the first paint, so the grid below never moves when the script starts.
 - The filter only appears when the published projects cover more than one category.
 
 ### Case study pages
@@ -245,7 +245,7 @@ All / Design / Dev buttons above the grid, with `aria-pressed`; each change is a
 - **Cover**, large, straddling the header and the body.
 - **Body** on paper, in a reading column of about 68 characters. Each `##` heading gets a short stroke in the project's color.
 - **Next project:** [`CaseNext.astro`](src/components/CaseNext.astro) closes the page with a large card for the next project in the grid's order (the last one leads back to the first) and a link back to the work grid.
-- **SEO:** the page title is "Project — Filipe Roberto", the description is the summary, and link previews (`og:image`) use the cover.
+- **SEO:** the page title is "Project — Filipe Roberto", the description is the summary, link previews (`og:image`) use the cover, and the structured data describes the project as a creative work (see [SEO](#seo)).
 
 #### The project's color
 
@@ -409,8 +409,32 @@ Text that scripts announce after the page loads (filter results, lightbox positi
 ### Languages and routes
 
 - [`src/i18n/config.ts`](src/i18n/config.ts): the languages (`pt`, the default, and `en`) and how each is named (`lang` attribute, label in the switcher).
-- [`src/i18n/routes.ts`](src/i18n/routes.ts): each page's path per language. Internal links go through `localizePath(locale, route, rest)`, which also adds the base path.
+- [`src/i18n/route-table.ts`](src/i18n/route-table.ts): each page's path per language, also used by the sitemap. Internal links go through `localizePath(locale, route, rest)` from [`src/i18n/routes.ts`](src/i18n/routes.ts), which adds the base path.
 - A page declares which one it is with `route` (and `routeRest` for the slug) on [`BaseLayout.astro`](src/layouts/BaseLayout.astro). That gives it `<html lang>`, the `hreflang` links to both versions (plus `x-default`, the Portuguese one) and the language switcher in the navigation, which leads to the same page in the other language.
+
+## Performance, SEO and accessibility
+
+### Performance
+
+- Pages ship little: about 38 KB of CSS and 27 KB of JavaScript on the home page, before compression. GSAP is only downloaded when motion is allowed.
+- Images are optimized at build time (AVIF / WebP) with a `srcset` sized to where they appear: the hero cards come in 160, 240 and 360px, so a phone loads the small ones. Images below the fold load lazily; the gallery's first piece, the largest thing on screen there, loads right away with high priority.
+- Fonts are self-hosted with `font-display: swap` and split into latin / latin-ext files, so a page only downloads the characters it uses.
+- Nothing appears late and pushes the layout: images carry their dimensions, and the category filter is rendered from the first paint.
+
+### SEO
+
+- **Every page** has a title, a description, a canonical URL and link preview tags (Open Graph and `twitter:card`) in its language. Pages without an image of their own use the share image of their language ([`src/assets/images/og/`](src/assets/images/og/), 1200×630); case studies use their cover.
+- **Sitemap:** [`@astrojs/sitemap`](https://docs.astro.build/en/guides/integrations-guide/sitemap/) builds `sitemap-index.xml` on every build, with each page linked to its version in the other language (from the route table, since paths are translated). Pages announce it with `<link rel="sitemap">`. There is no `robots.txt`: search engines only read it at the root of the domain, and the site lives in a subfolder.
+- **Structured data** ([`src/lib/structured-data.ts`](src/lib/structured-data.ts), JSON-LD): the home pages describe the site and the person behind it; each case study describes its project as a creative work by that person.
+- **404 page** ([`src/pages/404.astro`](src/pages/404.astro)): GitHub Pages serves it for any missing address, so it speaks both languages, each with its way back home. It is kept out of search results (`noindex`) and of the sitemap.
+
+### Accessibility
+
+- A "Pular para o conteúdo" / "Skip to content" link is the first stop of the Tab key on every page ([`SkipLink.astro`](src/components/SkipLink.astro)); it moves focus to the page's `<main>`.
+- Landmarks and headings: one `<h1>` per page, sections named by their headings, lists marked up as lists.
+- Every interactive element works with the keyboard and shows a visible focus ring; announcements (filter results, lightbox position, "copied") go through `aria-live` regions.
+- Motion respects `prefers-reduced-motion`, and the site works without JavaScript.
+- Text colors meet WCAG AA contrast. The one exception flagged by audits is deliberate: the manifesto's words start faint and turn solid as they scroll in; screen readers get each sentence in full from a hidden copy.
 
 ## Roadmap
 
@@ -425,7 +449,7 @@ Text that scripts announce after the page loads (filter results, lightbox positi
 - [x] Gallery
 - [x] Contact
 - [x] English version
-- [ ] Performance, SEO & accessibility
+- [x] Performance, SEO & accessibility
 
 ## License
 
