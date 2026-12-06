@@ -5,8 +5,7 @@
  * The filtered list's items carry `data-category`. Choosing a filter hides the others, and
  * the result is announced to screen readers. With motion allowed, GSAP Flip (loaded only
  * then) slides the items to their new places; with prefers-reduced-motion the change is
- * instant. The group ships hidden and is shown here, so without JavaScript every item is
- * simply listed.
+ * instant. Without JavaScript Filter.astro hides the group, and every item is simply listed.
  */
 
 interface FilterOptions {
@@ -35,7 +34,6 @@ export function setupFilter({
 }: FilterOptions): () => void {
   const buttons = [...group.querySelectorAll<HTMLButtonElement>('[data-filter]')];
   const motionAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  group.hidden = false;
 
   // GSAP Flip animates the items from their old to their new places (only with motion).
   const flip = motionAllowed
