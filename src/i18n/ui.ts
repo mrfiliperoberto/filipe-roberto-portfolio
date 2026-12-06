@@ -16,6 +16,11 @@ const pt = {
   'a11y.newTab': ' (abre em nova aba)',
   'a11y.skip': 'Pular para o conteúdo',
 
+  'notFound.title': 'Página não encontrada',
+  'notFound.text': 'O endereço pode ter mudado ou não existir mais.',
+  'notFound.home': 'Voltar ao início',
+  'notFound.work': 'Ver trabalhos',
+
   'nav.label': 'Principal',
   'nav.home': 'Filipe Roberto, voltar ao início',
   'nav.about': 'Sobre',
@@ -144,6 +149,11 @@ const en = {
   'site.jobTitle': 'Designer and web developer',
   'a11y.newTab': ' (opens in a new tab)',
   'a11y.skip': 'Skip to content',
+
+  'notFound.title': 'Page not found',
+  'notFound.text': 'The address may have changed or no longer exist.',
+  'notFound.home': 'Back to home',
+  'notFound.work': 'See my work',
 
   'nav.label': 'Main',
   'nav.home': 'Filipe Roberto, back to the top',

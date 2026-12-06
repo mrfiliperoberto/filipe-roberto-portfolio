@@ -37,6 +37,8 @@ interface Props {
   type?: 'website' | 'article';
   /** Structured data for search engines (see src/lib/structured-data.ts). */
   structuredData?: Record<string, unknown>;
+  /** Keep the page out of search results (and give it no canonical address), e.g. the 404 page. */
+  noindex?: boolean;
 }
 
 const SITE_NAME = 'Filipe Roberto';
@@ -53,6 +55,7 @@ const {
   routeRest,
   type = 'website',
   structuredData,
+  noindex = false,
 } = Astro.props;
 
 // The same page in every language, for the switcher (paths) and hreflang (absolute URLs).
@@ -91,7 +94,7 @@ const structuredJson = structuredData && JSON.stringify(structuredData).replace(
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#111111" />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="icon" href={withBase('/favicon.ico')} />
