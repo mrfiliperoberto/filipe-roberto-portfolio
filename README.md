@@ -37,9 +37,10 @@ public/                 Static files served as-is (favicon, robots.txt)
 src/
 ├── assets/images/      Images optimized at build time
 ├── components/         Reusable Astro components
-├── content/projects/   Project entries (content collections)
+├── content/projects/   Project entries (content collections); English versions in en/
 ├── content/gallery.yaml  Gallery pieces (one file for the whole collection)
 ├── data/               Typed data for page sections (e.g. services, contact)
+├── i18n/               Languages, localized routes and the interface text dictionary
 ├── layouts/            Page layouts
 ├── lib/                Shared helpers (e.g. withBase for internal URLs)
 ├── pages/              Routes: each file becomes a page
@@ -89,6 +90,7 @@ Font sizes use `clamp()` to scale fluidly between 360px and 1440px viewports, fr
 - Smooth scrolling comes from CSS and is turned off for `prefers-reduced-motion`.
 - Below 768px the links move into a full-screen menu behind an accessible menu button (`aria-expanded`, `aria-controls`). It closes with Esc, a link or a click outside the links, then returns focus to the button. While it is open, the rest of the page is `inert` and does not scroll.
 - Without JavaScript the links stay visible as a scrollable row.
+- On pages that exist in both languages, a PT / EN button leads to the same page in the other language (see [English version](#english-version)). On phones it sits next to the menu button.
 
 ### Intro
 
@@ -140,7 +142,7 @@ Facts and tools are plain arrays at the top of the component, so updating them i
 
 ### Content
 
-The services live in [`src/data/services.ts`](src/data/services.ts), a typed list (title, description, deliverables, `featured`). Each card shows its number (from its position in the list), title, description and deliverables. Backgrounds alternate white and paper, and the `featured` card uses the highlight. To add, remove or reorder a service, edit that list only.
+The services live in [`src/data/services.ts`](src/data/services.ts), a typed list (title, description, deliverables, `featured`) per language. Each card shows its number (from its position in the list), title, description and deliverables. Backgrounds alternate white and paper, and the `featured` card uses the highlight. To add, remove or reorder a service, edit both lists in that file: the build fails if they don't describe the same services.
 
 [`ServiceCard.astro`](src/components/ServiceCard.astro) renders one card. The section is a `<ul>` with an `<h3>` in each card, and each card is focusable, named by its title.
 
@@ -159,7 +161,7 @@ The services live in [`src/data/services.ts`](src/data/services.ts), a typed lis
 
 ## Projects
 
-Each project is an MDX file (Markdown with components) in [`src/content/projects/`](src/content/projects/), part of the `projects` content collection defined in [`src/content.config.ts`](src/content.config.ts). Plain `.md` files work too, for projects without components (drafts use them). The file name is the project's slug: `formacao-tatica.mdx` becomes `/projetos/formacao-tatica/`.
+Each project is an MDX file (Markdown with components) in [`src/content/projects/`](src/content/projects/), part of the `projects` content collection defined in [`src/content.config.ts`](src/content.config.ts). Plain `.md` files work too, for projects without components (drafts use them). The file name is the project's slug: `formacao-tatica.mdx` becomes `/projetos/formacao-tatica/` (and `/en/projects/formacao-tatica/` in English).
 
 ### Adding a project
 
@@ -196,6 +198,27 @@ Texto do case em Markdown. Imagens com caminho relativo são otimizadas no build
 
 The body can also use the case study components; see [Case study pages](#case-study-pages).
 
+3. Create its English version, `src/content/projects/en/<slug>.mdx` (same file name). It holds only what is written in words; cover, color, links, order and the rest come from the Portuguese file:
+
+```md
+---
+title: Project name
+client: Client name # optional, required if the Portuguese file has it
+summary: One sentence about the project, shown on the card.
+coverAlt: Description of the cover for screen readers.
+tags: [Visual identity, Motion]
+role: Design and motion # optional
+---
+
+## Concept
+
+The case in English. Image paths are relative to this file, one folder deeper:
+
+![Description of the image.](../../../assets/images/projects/<slug>/peca.png)
+```
+
+Every published project needs one: the build stops with a message naming the missing file. Drafts don't.
+
 The schema checks every field when the site builds: a missing cover, an unknown category, a malformed color or link stops the build with a message naming the field.
 
 ### Work grid
@@ -216,7 +239,7 @@ All / Design / Dev buttons above the grid, with `aria-pressed`; each change is a
 
 ### Case study pages
 
-[`src/pages/projetos/[slug].astro`](src/pages/projetos/[slug].astro) generates one page per published project, laid out by [`CaseLayout.astro`](src/layouts/CaseLayout.astro):
+[`src/pages/projetos/[slug].astro`](src/pages/projetos/[slug].astro) and [`src/pages/en/projects/[slug].astro`](src/pages/en/projects/[slug].astro) generate one page per published project in each language, laid out by [`CaseLayout.astro`](src/layouts/CaseLayout.astro), which also renders the case body:
 
 - **Header** on ink: category and year, the title, the summary, a strip with client, year, role and category, the tags, and buttons for the project's links ("Ver ao vivo", "Ver código", "Assistir").
 - **Cover**, large, straddling the header and the body.
@@ -313,9 +336,14 @@ vita-frasco:
   aiNote: O que foi gerado com IA e o que foi feito à mão. # optional
   featured: true # optional, default false: shown on the home page
   order: 4 # position in the gallery, lowest first
+  en: # the same texts in English
+    title: Vita, bottle
+    alt: Description of the piece for screen readers.
+    client: Client name # required if the piece has a client
+    aiNote: What was generated with AI and what was made by hand. # required if the piece has one
 ```
 
-The schema checks every entry when the site builds: a missing image, an unknown category or a malformed year stops the build with a message naming the field.
+The schema checks every entry when the site builds: a missing image, an unknown category, a malformed year or a missing English text stops the build with a message naming the field.
 
 ### AI-assisted pieces
 
@@ -323,7 +351,7 @@ Pieces made with the help of AI are flagged honestly with `aiAssisted: true`. [`
 
 ### Gallery page
 
-[`src/pages/galeria.astro`](src/pages/galeria.astro) lists every piece at `/galeria/` on an ink surface, sorted by `order` (through `getGalleryItems()` in [`src/lib/gallery.ts`](src/lib/gallery.ts)).
+[`GalleryPage.astro`](src/components/GalleryPage.astro) lists every piece at `/galeria/` (and `/en/gallery/`) on an ink surface, sorted by `order` (through `getGalleryItems()` in [`src/lib/gallery.ts`](src/lib/gallery.ts)).
 
 - Masonry layout with CSS columns: one on phones, two from 768px, three from 1024px, four from 1600px. Pieces keep their own proportions.
 - A category filter with the same behavior as the work grid ([`Filter.astro`](src/components/Filter.astro)), listing only categories that have pieces.
@@ -341,7 +369,7 @@ Pieces made with the help of AI are flagged honestly with `aiAssisted: true`. [`
 
 ## Contact
 
-The contact channels (e-mail, WhatsApp and GitHub) live in [`src/data/contact.ts`](src/data/contact.ts), a typed list (label, button text, displayed value, link). The contact section and the footer both read it, so a channel is added, removed or changed there only. Every channel is a direct link: there is no form, so no message goes through a third-party service.
+The contact channels (e-mail, WhatsApp and GitHub) live in [`src/data/contact.ts`](src/data/contact.ts), a typed list (label, button text, displayed value, link); the labels, button texts and the WhatsApp message come from the dictionary (see [English version](#english-version)). The contact section and the footer both read it, so a channel is added, removed or changed there only. Every channel is a direct link: there is no form, so no message goes through a third-party service.
 
 ### Contact section
 
@@ -357,6 +385,33 @@ The contact channels (e-mail, WhatsApp and GitHub) live in [`src/data/contact.ts
 - "Voltar ao topo" links to `#top`, the `<body>`'s id: it scrolls back to the top on any page, and the next Tab starts again from the navigation.
 - A thin rule on top keeps it apart from pages that end on ink, such as the gallery.
 
+## English version
+
+The site is in Portuguese at the root and in English under `/en/`, with Astro's i18n routing ([`astro.config.mjs`](astro.config.mjs)). Every page exists in both languages, and the paths are translated:
+
+| Portuguese                   | English                         |
+| ---------------------------- | ------------------------------- |
+| `/`                          | `/en/`                          |
+| `/galeria/`                  | `/en/gallery/`                  |
+| `/projetos/formacao-tatica/` | `/en/projects/formacao-tatica/` |
+
+There is no automatic redirect by browser language: the visitor chooses.
+
+### Where the texts live
+
+- **Interface text** (navigation, buttons, section titles, labels, screen reader announcements): the dictionary in [`src/i18n/ui.ts`](src/i18n/ui.ts), one object per language with the same keys. Components read it with `useTranslations(locale)`; `{name}` placeholders are filled in by `t('key', { name })`. The build fails if the English object has a missing or extra key.
+- **Services:** one list per language in [`src/data/services.ts`](src/data/services.ts).
+- **Projects:** a Markdown / MDX file per language (see [Adding a project](#adding-a-project)).
+- **Gallery pieces:** the `en` block of each entry in `src/content/gallery.yaml`.
+
+Text that scripts announce after the page loads (filter results, lightbox position, "copied" messages) is rendered into `data-*` attributes in the page's language, so the scripts hold no text of their own.
+
+### Languages and routes
+
+- [`src/i18n/config.ts`](src/i18n/config.ts): the languages (`pt`, the default, and `en`) and how each is named (`lang` attribute, label in the switcher).
+- [`src/i18n/routes.ts`](src/i18n/routes.ts): each page's path per language. Internal links go through `localizePath(locale, route, rest)`, which also adds the base path.
+- A page declares which one it is with `route` (and `routeRest` for the slug) on [`BaseLayout.astro`](src/layouts/BaseLayout.astro). That gives it `<html lang>`, the `hreflang` links to both versions (plus `x-default`, the Portuguese one) and the language switcher in the navigation, which leads to the same page in the other language.
+
 ## Roadmap
 
 - [x] GitHub Pages deploy
@@ -369,7 +424,7 @@ The contact channels (e-mail, WhatsApp and GitHub) live in [`src/data/contact.ts
 - [x] Case study pages
 - [x] Gallery
 - [x] Contact
-- [ ] English version
+- [x] English version
 - [ ] Performance, SEO & accessibility
 
 ## License
