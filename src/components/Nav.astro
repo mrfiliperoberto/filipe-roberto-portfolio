@@ -60,9 +60,10 @@ const otherLanguages = alternates.filter((alternate) => alternate.locale !== loc
         href={alternate.href}
         hreflang={localeInfo[alternate.locale].htmlLang}
         lang={localeInfo[alternate.locale].htmlLang}
-        aria-label={localeInfo[alternate.locale].name}
       >
+        {/* The name starts with the visible text ("EN (English)"), so voice control users can say what they see. */}
         {localeInfo[alternate.locale].short}
+        <span class="visually-hidden"> ({localeInfo[alternate.locale].name})</span>
       </a>
     ))}
 
