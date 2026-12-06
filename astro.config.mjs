@@ -8,6 +8,15 @@ export default defineConfig({
   site: 'https://mrfiliperoberto.github.io',
   base: '/filipe-roberto-portfolio',
   integrations: [mdx()],
+  /*
+   * Portuguese at the root (unchanged URLs), English under /en/.
+   * Page names are translated per language in src/i18n/routes.ts.
+   */
+  i18n: {
+    locales: ['pt', 'en'],
+    defaultLocale: 'pt',
+    routing: { prefixDefaultLocale: false },
+  },
   image: {
     /*
      * Responsive images by default, including those written in Markdown and MDX (which

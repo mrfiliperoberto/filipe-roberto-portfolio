@@ -20,11 +20,15 @@ import { Image } from 'astro:assets';
 import AiBadge from './AiBadge.astro';
 import GalleryPieceDetails from './GalleryPieceDetails.astro';
 import Lightbox from './Lightbox.astro';
+import { toLocale } from '../i18n/config';
+import { localizePath } from '../i18n/routes';
+import { useTranslations } from '../i18n/ui';
 import { getFeaturedGalleryItems } from '../lib/gallery';
 import { getLightboxImage } from '../lib/lightbox-image';
-import { withBase } from '../lib/paths';
 
-const items = await getFeaturedGalleryItems(5);
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const items = await getFeaturedGalleryItems(5, locale);
 const pieces = await Promise.all(
   items.map(async (item) => ({ ...item, large: await getLightboxImage(item.data.image) })),
 );
@@ -34,8 +38,8 @@ const pieces = await Promise.all(
   <section id="gallery" class="surface-ink section" aria-labelledby="gallery-title">
     <div class="container gallery-fan">
       <div class="fan-header">
-        <h2 id="gallery-title">Galeria</h2>
-        <p class="fan-lead">Peças avulsas: posts, thumbnails, ilustrações e mockups.</p>
+        <h2 id="gallery-title">{t('gallery.title')}</h2>
+        <p class="fan-lead">{t('gallery.lead')}</p>
       </div>
 
       <ul class="fan" role="list" data-fan>
@@ -71,11 +75,11 @@ const pieces = await Promise.all(
         })}
       </ul>
 
-      <a class="button button-secondary fan-cta" href={withBase('galeria/')}>
-        Ver galeria completa
+      <a class="button button-secondary fan-cta" href={localizePath(locale, 'gallery')}>
+        {t('gallery.fan.cta')}
       </a>
 
-      <Lightbox label="Peças em destaque" />
+      <Lightbox label={t('gallery.fan.lightbox')} />
     </div>
   </section>
 )}

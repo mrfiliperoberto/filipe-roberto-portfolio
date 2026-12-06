@@ -8,6 +8,8 @@
  * Usage in MDX:
  *   <Palette groups={[{ label: 'Principais', colors: ['#1dc167', '#4d4d4e'] }]} />
  */
+import { toLocale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
 import { textColorOn } from '../lib/color';
 
 interface Props {
@@ -15,6 +17,7 @@ interface Props {
 }
 
 const { groups } = Astro.props;
+const t = useTranslations(toLocale(Astro.currentLocale));
 
 // Ids are unique per palette, in case a page has more than one.
 const paletteId = `palette-${Math.random().toString(36).slice(2, 8)}`;
@@ -31,7 +34,13 @@ const swatches = groups.map((group, g) => ({
 }));
 ---
 
-<div class="palette" data-palette>
+{/* The script fills {hex} in these announcements. */}
+<div
+  class="palette"
+  data-palette
+  data-status-done={t('case.palette.status')}
+  data-status-failed={t('case.palette.failed')}
+>
   {swatches.map(({ label, labelId, colors }) => (
     <div class="palette-group">
       <h3 id={labelId} class="palette-label">
@@ -45,10 +54,10 @@ const swatches = groups.map((group, g) => ({
               class="palette-swatch"
               style={{ '--swatch': hex, '--swatch-text': `var(--color-${text})` }}
               data-hex={hex}
-              aria-label={`Copiar ${hex}`}
+              aria-label={t('case.palette.copy', { hex })}
             >
               <span class="palette-hex">{hex}</span>
-              <span class="palette-copied">Copiado!</span>
+              <span class="palette-copied">{t('case.palette.copied')}</span>
             </button>
           </li>
         ))}
@@ -76,7 +85,7 @@ const swatches = groups.map((group, g) => ({
         try {
           await navigator.clipboard.writeText(hex);
         } catch {
-          status.textContent = `Não foi possível copiar ${hex}.`;
+          status.textContent = (palette.dataset.statusFailed ?? '').replace('{hex}', hex);
           return;
         }
 
@@ -88,7 +97,8 @@ const swatches = groups.map((group, g) => ({
           window.setTimeout(() => delete swatch.dataset.copied, 1600),
         );
         status.textContent = '';
-        requestAnimationFrame(() => (status.textContent = `Copiado: ${hex}`)); // re-announce repeats
+        const done = (palette.dataset.statusDone ?? '').replace('{hex}', hex);
+        requestAnimationFrame(() => (status.textContent = done)); // re-announce repeats
       });
     }
   });

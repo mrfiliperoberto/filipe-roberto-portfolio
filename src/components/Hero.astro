@@ -1,6 +1,11 @@
 ---
-import { withBase } from '../lib/paths';
+import { toLocale } from '../i18n/config';
+import { localizePath } from '../i18n/routes';
+import { useTranslations } from '../i18n/ui';
 import HeroCards from './HeroCards.astro';
+
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
 ---
 
 {/*
@@ -22,22 +27,20 @@ import HeroCards from './HeroCards.astro';
 <section id="hero" class="surface-ink section hero" aria-labelledby="hero-title">
   <div class="container hero-content">
     <h1 id="hero-title" class="hero-title">
-      <span class="hero-line">Do traço</span>
+      <span class="hero-line">{t('hero.title.line1')}</span>
       <span class="hero-line">
-        ao <mark>código</mark>
+        {t('hero.title.line2')} <mark>{t('hero.title.highlight')}</mark>
       </span>
     </h1>
 
-    <p class="hero-tagline">
-      Identidade visual, motion e sites para criadores e marcas que querem ser lembrados.
-    </p>
+    <p class="hero-tagline">{t('hero.tagline')}</p>
 
     <div class="hero-actions">
-      <a class="button button-primary" href={withBase('#work')}>
-        Ver trabalhos
+      <a class="button button-primary" href={localizePath(locale, 'home', '#work')}>
+        {t('hero.work')}
       </a>
-      <a class="button button-secondary" href={withBase('#contact')}>
-        Vamos conversar
+      <a class="button button-secondary" href={localizePath(locale, 'home', '#contact')}>
+        {t('nav.cta')}
       </a>
     </div>
   </div>

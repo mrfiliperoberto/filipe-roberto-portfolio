@@ -8,19 +8,25 @@
  * hand, with a "Copiar" button for visitors without an e-mail app. The copy button needs
  * JavaScript and the Clipboard API, so it stays hidden until the script finds them.
  */
-import { contactChannels, contactEmail } from '../data/contact';
+import { getContactChannels, contactEmail } from '../data/contact';
+import { toLocale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
+
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const contactChannels = getContactChannels(locale);
 ---
 
 <section id="contact" class="surface-paper section" aria-labelledby="contact-title">
   <div class="container contact">
     <h2 id="contact-title" class="contact-title">
-      <span class="contact-line">Vamos</span>
+      <span class="contact-line">{t('contact.title.line1')}</span>
       <span class="contact-line">
-        <mark>conversar</mark>
+        <mark>{t('contact.title.highlight')}</mark>
       </span>
     </h2>
 
-    <p class="contact-lead">Tem um projeto em mente? Escolha o canal que preferir.</p>
+    <p class="contact-lead">{t('contact.lead')}</p>
 
     <ul class="contact-channels" role="list">
       {contactChannels.map((channel, index) => (
@@ -32,7 +38,7 @@ import { contactChannels, contactEmail } from '../data/contact';
             rel={channel.external ? 'noopener' : undefined}
           >
             {channel.action}
-            {channel.external && <span class="visually-hidden"> (abre em nova aba)</span>}
+            {channel.external && <span class="visually-hidden">{t('a11y.newTab')}</span>}
           </a>
         </li>
       ))}
@@ -40,18 +46,20 @@ import { contactChannels, contactEmail } from '../data/contact';
 
     <div class="contact-email" data-contact-email>
       <p class="contact-email-text">
-        ou escreva para <span class="contact-email-address">{contactEmail}</span>
+        {t('contact.email.or')} <span class="contact-email-address">{contactEmail}</span>
       </p>
       <button
         type="button"
         class="contact-copy"
         data-email={contactEmail}
-        aria-label={`Copiar o e-mail ${contactEmail}`}
+        data-status-done={t('contact.copy.status', { email: contactEmail })}
+        data-status-failed={t('contact.copy.failed')}
+        aria-label={t('contact.copy.label', { email: contactEmail })}
         hidden
       >
-        <span class="contact-copy-label">Copiar</span>
+        <span class="contact-copy-label">{t('contact.copy')}</span>
         <span class="contact-copy-done" aria-hidden="true">
-          Copiado!
+          {t('contact.copy.done')}
         </span>
       </button>
       <p class="visually-hidden" aria-live="polite" data-contact-status></p>
@@ -79,7 +87,7 @@ import { contactChannels, contactEmail } from '../data/contact';
         try {
           await navigator.clipboard.writeText(email);
         } catch {
-          status.textContent = 'Não foi possível copiar o e-mail.';
+          status.textContent = button.dataset.statusFailed ?? '';
           return;
         }
 
@@ -88,7 +96,7 @@ import { contactChannels, contactEmail } from '../data/contact';
         window.clearTimeout(timer);
         timer = window.setTimeout(() => delete button.dataset.copied, 1600);
         status.textContent = '';
-        requestAnimationFrame(() => (status.textContent = `E-mail copiado: ${email}`));
+        requestAnimationFrame(() => (status.textContent = button.dataset.statusDone ?? ''));
       },
       { signal },
     );

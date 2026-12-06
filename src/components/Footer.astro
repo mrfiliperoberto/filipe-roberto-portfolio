@@ -9,7 +9,13 @@
  * it neither scrolls nor moves focus; with it, the next Tab starts again from the nav.
  */
 import Monogram from './Monogram.astro';
-import { contactChannels } from '../data/contact';
+import { getContactChannels } from '../data/contact';
+import { toLocale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
+
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const contactChannels = getContactChannels(locale);
 
 // Build year: the site is rebuilt on every deploy.
 const year = new Date().getFullYear();
@@ -21,11 +27,11 @@ const year = new Date().getFullYear();
       <Monogram decorative class="footer-monogram" />
       <div>
         <p class="footer-name">Filipe Roberto</p>
-        <p class="footer-tagline">Identidade visual, motion e sites.</p>
+        <p class="footer-tagline">{t('footer.tagline')}</p>
       </div>
     </div>
 
-    <ul class="footer-channels" role="list" aria-label="Contato">
+    <ul class="footer-channels" role="list" aria-label={t('footer.contact')}>
       {contactChannels.map((channel) => (
         <li>
           <span class="footer-label">{channel.label}</span>
@@ -36,7 +42,7 @@ const year = new Date().getFullYear();
             rel={channel.external ? 'noopener' : undefined}
           >
             {channel.value}
-            {channel.external && <span class="visually-hidden"> (abre em nova aba)</span>}
+            {channel.external && <span class="visually-hidden">{t('a11y.newTab')}</span>}
           </a>
         </li>
       ))}
@@ -45,7 +51,7 @@ const year = new Date().getFullYear();
     <div class="footer-bottom">
       <p>© {year} Filipe Roberto</p>
       <a class="footer-top" href="#top">
-        Voltar ao topo <span aria-hidden="true">↑</span>
+        {t('footer.top')} <span aria-hidden="true">↑</span>
       </a>
     </div>
   </div>

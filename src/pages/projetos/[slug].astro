@@ -1,26 +1,13 @@
 ---
 /*
- * Case study page, one per published project (drafts get no page).
- * The page itself is CaseLayout; images in the MDX body render through CaseImage.
- * Components listed in mdxComponents can be used in any case's MDX without an import.
+ * Case study page in Portuguese (/projetos/<slug>/), one per published project (drafts get no
+ * page). The page itself, case body included, is CaseLayout.
  */
 import type { GetStaticPaths } from 'astro';
-import { render } from 'astro:content';
 import CaseLayout from '../../layouts/CaseLayout.astro';
-import CaseImage from '../../components/CaseImage.astro';
-import Gallery from '../../components/Gallery.astro';
-import Palette from '../../components/Palette.astro';
-import VideoEmbed from '../../components/VideoEmbed.astro';
-import { getProjects, type Project } from '../../lib/projects';
+import { getProjectPaths, type Project } from '../../lib/projects';
 
-export const getStaticPaths = (async () => {
-  const projects = await getProjects();
-  // Next project in the grid's order; the last one leads back to the first.
-  return projects.map((project, i) => ({
-    params: { slug: project.id },
-    props: { project, next: projects.length > 1 ? projects[(i + 1) % projects.length] : undefined },
-  }));
-}) satisfies GetStaticPaths;
+export const getStaticPaths = (() => getProjectPaths('pt')) satisfies GetStaticPaths;
 
 interface Props {
   project: Project;
@@ -28,11 +15,6 @@ interface Props {
 }
 
 const { project, next } = Astro.props;
-const { Content } = await render(project);
-
-const mdxComponents = { img: CaseImage, Palette, Gallery, VideoEmbed };
 ---
 
-<CaseLayout project={project} next={next}>
-  <Content components={mdxComponents} />
-</CaseLayout>
+<CaseLayout project={project} next={next} />

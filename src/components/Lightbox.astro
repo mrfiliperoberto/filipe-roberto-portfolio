@@ -13,22 +13,42 @@ interface Props {
   label: string;
 }
 
+import { toLocale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
+
 const { label } = Astro.props;
+const t = useTranslations(toLocale(Astro.currentLocale));
 ---
 
-<dialog class="lightbox" aria-label={label}>
+{/* data-status: the announcement for each image, filled in by the script. */}
+<dialog class="lightbox" aria-label={label} data-status={t('lightbox.status')}>
   <div class="lightbox-bar">
     <p class="lightbox-counter" aria-hidden="true"></p>
-    <button type="button" class="lightbox-button" data-action="close" aria-label="Fechar">
+    <button
+      type="button"
+      class="lightbox-button"
+      data-action="close"
+      aria-label={t('lightbox.close')}
+    >
       <span aria-hidden="true">✕</span>
     </button>
   </div>
   <div class="lightbox-stage">
-    <button type="button" class="lightbox-button" data-action="prev" aria-label="Imagem anterior">
+    <button
+      type="button"
+      class="lightbox-button"
+      data-action="prev"
+      aria-label={t('lightbox.prev')}
+    >
       <span aria-hidden="true">←</span>
     </button>
     <img class="lightbox-image" alt="" />
-    <button type="button" class="lightbox-button" data-action="next" aria-label="Próxima imagem">
+    <button
+      type="button"
+      class="lightbox-button"
+      data-action="next"
+      aria-label={t('lightbox.next')}
+    >
       <span aria-hidden="true">→</span>
     </button>
   </div>

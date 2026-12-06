@@ -6,14 +6,17 @@
  * on too, which lets the parent's scoped styles reach it).
  */
 import type { HTMLAttributes } from 'astro/types';
+import { toLocale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
 
 type Props = HTMLAttributes<'span'>;
 
 const { class: className, ...attributes } = Astro.props;
+const t = useTranslations(toLocale(Astro.currentLocale));
 ---
 
 <span class:list={['ai-badge', className]} {...attributes}>
-  Feito com IA
+  {t('gallery.ai')}
 </span>
 
 <style>

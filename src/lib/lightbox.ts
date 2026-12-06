@@ -45,7 +45,10 @@ export function setupLightbox(
     }
     caption.hidden = !caption.textContent?.trim();
     counter.textContent = `${current + 1} / ${list.length}`;
-    status.textContent = `Imagem ${current + 1} de ${list.length}: ${image.alt}`;
+    status.textContent = (dialog.dataset.status ?? '{current} / {total}: {alt}')
+      .replace('{current}', String(current + 1))
+      .replace('{total}', String(list.length))
+      .replace('{alt}', image.alt);
   };
 
   links.forEach((link) => {

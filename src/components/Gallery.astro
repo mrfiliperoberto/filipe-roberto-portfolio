@@ -16,6 +16,8 @@
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import Lightbox from './Lightbox.astro';
+import { toLocale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
 import { getLightboxImage } from '../lib/lightbox-image';
 
 interface GalleryImage {
@@ -32,6 +34,7 @@ interface Props {
 }
 
 const { images, variant = 'full', caption } = Astro.props;
+const t = useTranslations(toLocale(Astro.currentLocale));
 
 // Rendered widths per variant, within the reading column (52.5rem at most, see CaseLayout).
 const sizes = {
@@ -70,7 +73,7 @@ const items = await Promise.all(
   </ul>
   {caption && <figcaption class="gallery-caption gallery-caption-main">{caption}</figcaption>}
 
-  <Lightbox label={caption ?? 'Imagens ampliadas'} />
+  <Lightbox label={caption ?? t('case.gallery.lightbox')} />
 </figure>
 
 <script>

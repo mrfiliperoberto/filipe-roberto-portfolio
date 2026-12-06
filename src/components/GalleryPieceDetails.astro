@@ -6,7 +6,8 @@
  * data-details={id} (see src/lib/lightbox.ts).
  */
 import AiBadge from './AiBadge.astro';
-import { galleryCategoryLabels, type GalleryItem } from '../lib/gallery';
+import { toLocale } from '../i18n/config';
+import { getGalleryCategoryLabels, type GalleryItem } from '../lib/gallery';
 
 interface Props {
   item: GalleryItem;
@@ -16,6 +17,7 @@ interface Props {
 
 const { item, id } = Astro.props;
 const { title, client, year, category, aiAssisted, aiNote } = item.data;
+const categoryLabels = getGalleryCategoryLabels(toLocale(Astro.currentLocale));
 const meta = [client, year].filter(Boolean).join(' · ');
 ---
 
@@ -23,7 +25,7 @@ const meta = [client, year].filter(Boolean).join(' · ');
   <div class="details">
     <p class="details-title">{title}</p>
     {meta && <p class="details-meta">{meta}</p>}
-    <p class="details-category">{galleryCategoryLabels[category]}</p>
+    <p class="details-category">{categoryLabels[category]}</p>
     {aiAssisted && (
       <div class="details-ai">
         <AiBadge />

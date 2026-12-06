@@ -1,0 +1,29 @@
+---
+/*
+ * English home page (/en/): the same sections as the Portuguese one (src/pages/index.astro);
+ * each component reads the page's language and shows its texts in it.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import About from '../../components/About.astro';
+import Services from '../../components/Services.astro';
+import Projects from '../../components/Projects.astro';
+import GalleryFan from '../../components/GalleryFan.astro';
+import Contact from '../../components/Contact.astro';
+---
+
+<BaseLayout intro route="home">
+  <main>
+    <Hero />
+
+    <About />
+
+    <Services />
+
+    <Projects />
+
+    <GalleryFan />
+
+    <Contact />
+  </main>
+</BaseLayout>

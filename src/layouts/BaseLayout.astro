@@ -5,29 +5,47 @@ import Intro from '../components/Intro.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { withBase } from '../lib/paths';
+import { defaultLocale, localeInfo, locales, toLocale } from '../i18n/config';
+import { localizePath, type Route } from '../i18n/routes';
+import { useTranslations } from '../i18n/ui';
 
 interface Props {
   /** Page title. Rendered as "Title — Filipe Roberto"; omit on the home page. */
   title?: string;
   /** Meta description for search engines and link previews. */
   description?: string;
-  /** Document language. */
-  lang?: string;
   /** Play the animated intro on this page (first visit of the session only). */
   intro?: boolean;
+  /**
+   * Which page this is, when it exists in every language: the language switcher and the
+   * hreflang links then point to its other versions. Leave it out on pages with no
+   * translation (they get neither).
+   */
+  route?: Route;
+  /** Rest of the path after the route, e.g. a project's "lipedios/". */
+  routeRest?: string;
 }
 
 const SITE_NAME = 'Filipe Roberto';
-const DEFAULT_DESCRIPTION =
-  'Portfólio de Filipe Roberto: identidade visual, motion design, edição de vídeo e desenvolvimento web.';
 
-const { title, description = DEFAULT_DESCRIPTION, lang = 'pt-BR', intro = false } = Astro.props;
+// The page's language comes from its URL (/en/... is English), as set up in astro.config.mjs.
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+
+const { title, description = t('site.description'), intro = false, route, routeRest } = Astro.props;
+
+// The same page in every language, for the switcher (paths) and hreflang (absolute URLs).
+const alternates = route
+  ? locales.map((code) => ({ locale: code, href: localizePath(code, route, routeRest) }))
+  : [];
+const absolute = (path: string): string => new URL(path, Astro.site).href;
+const defaultAlternate = alternates.find((alternate) => alternate.locale === defaultLocale);
 
 const pageTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={localeInfo[locale].htmlLang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -39,12 +57,22 @@ const pageTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
     <meta name="generator" content={Astro.generator} />
     {/* Navigation between pages without a full reload, animated with view transitions. */}
     <ClientRouter />
+    {alternates.map((alternate) => (
+      <link
+        rel="alternate"
+        hreflang={localeInfo[alternate.locale].htmlLang}
+        href={absolute(alternate.href)}
+      />
+    ))}
+    {defaultAlternate && (
+      <link rel="alternate" hreflang="x-default" href={absolute(defaultAlternate.href)} />
+    )}
     <slot name="head" />
   </head>
   {/* id="top": target of the footer's "Voltar ao topo" link. */}
   <body id="top">
     {intro && <Intro />}
-    <Nav />
+    <Nav alternates={alternates} />
     <slot />
     <Footer />
   </body>

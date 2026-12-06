@@ -10,6 +10,10 @@ import vitaBisnaga from '../assets/images/hero/vita-bisnaga.png';
 import copaVerdeAzul from '../assets/images/hero/copa-verde-azul.png';
 import ilustracaoAmarela from '../assets/images/hero/ilustracao-amarela.jpg';
 import thumbMourinho from '../assets/images/hero/thumb-mourinho.png';
+import { toLocale } from '../i18n/config';
+import { useTranslations, type UiKey } from '../i18n/ui';
+
+const t = useTranslations(toLocale(Astro.currentLocale));
 
 /**
  * Where a card sits at one breakpoint: centre (x, y) as a % of the hero, or any CSS length
@@ -24,7 +28,8 @@ interface Spot {
 
 interface Card {
   src: ImageMetadata;
-  alt: string;
+  /** Dictionary key of the alternative text (src/i18n/ui.ts). */
+  alt: UiKey;
   /** 1 = far, 3 = near: sets stacking, shadow offset and (later) parallax speed. */
   depth: 1 | 2 | 3;
   /** Phones (< 48rem). Cards without it are hidden on phones. */
@@ -38,14 +43,14 @@ interface Card {
 const cards: Card[] = [
   {
     src: copaVerdeAzul,
-    alt: 'Post de divulgação do campeonato Copa Verde-Azul, com data, horário e um jogador comemorando',
+    alt: 'hero.card.copaVerdeAzul',
     depth: 1,
     md: { x: 12, y: 19, w: '7rem', r: -7 },
     lg: { x: 7, y: 25, w: 'clamp(7rem, 8vw, 9rem)', r: -7 },
   },
   {
     src: formacaoTaticaLogo,
-    alt: 'Logotipo da Formação Tática: as letras F e T em verde e cinza formando uma seta',
+    alt: 'hero.card.formacaoTatica',
     depth: 2,
     sm: { x: 18, y: '8.75rem', w: '4.5rem', r: -8 },
     md: { x: 36, y: 18, w: '6rem', r: 6 },
@@ -53,7 +58,7 @@ const cards: Card[] = [
   },
   {
     src: vitaFrasco,
-    alt: 'Frasco da marca Vita sobre fundo amarelo, com sombra de folhagem',
+    alt: 'hero.card.vitaFrasco',
     depth: 3,
     sm: { x: 22, y: 'calc(100% - 5rem)', w: '4.75rem', r: 5 },
     md: { x: 11, y: 52, w: '8rem', r: 5 },
@@ -61,14 +66,14 @@ const cards: Card[] = [
   },
   {
     src: thumbMourinho,
-    alt: 'Thumbnail do vídeo “The Special Mourinho”, do canal Formação Tática',
+    alt: 'hero.card.thumbMourinho',
     depth: 2,
     md: { x: 27, y: 85, w: '11rem', r: -4 },
     lg: { x: 21, y: 85, w: 'clamp(10rem, 13vw, 15rem)', r: -4 },
   },
   {
     src: lipediosLogo,
-    alt: 'Logotipo do Lipedios+: letras brancas com brilho neon sobre fundo azul',
+    alt: 'hero.card.lipedios',
     depth: 2,
     sm: { x: 78, y: 'calc(100% - 4.5rem)', w: '4.5rem', r: -6 },
     md: { x: 64, y: 17, w: '6rem', r: -6 },
@@ -76,14 +81,14 @@ const cards: Card[] = [
   },
   {
     src: vitaLogo,
-    alt: 'Logotipo da Vita, com duas folhas e o slogan “O natural é essencial”',
+    alt: 'hero.card.vitaLogo',
     depth: 1,
     md: { x: 89, y: 22, w: '6rem', r: 8 },
     lg: { x: 93, y: 26, w: 'clamp(6rem, 7vw, 8rem)', r: 8 },
   },
   {
     src: ilustracaoAmarela,
-    alt: 'Ilustração em amarelo e preto de uma garota com flores no cabelo',
+    alt: 'hero.card.ilustracaoAmarela',
     depth: 3,
     sm: { x: 80, y: '8.75rem', w: '4.75rem', r: 6 },
     md: { x: 89, y: 52, w: '8rem', r: -5 },
@@ -91,7 +96,7 @@ const cards: Card[] = [
   },
   {
     src: vitaBisnaga,
-    alt: 'Mão segurando uma bisnaga de creme da Vita sobre tecido claro',
+    alt: 'hero.card.vitaBisnaga',
     depth: 1,
     md: { x: 73, y: 86, w: '7rem', r: 6 },
     lg: { x: 77, y: 86, w: 'clamp(6rem, 8vw, 9rem)', r: 6 },
@@ -122,7 +127,7 @@ const vars = (prefix: string, spot?: Spot) =>
           {/* One 360px file is already sharp for these small cards: opt out of the responsive default. */}
           <Picture
             src={card.src}
-            alt={card.alt}
+            alt={t(card.alt)}
             formats={['avif', 'webp']}
             width={360}
             layout="none"

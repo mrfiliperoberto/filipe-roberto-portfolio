@@ -6,13 +6,14 @@
  */
 import { Image } from 'astro:assets';
 import portrait from '../assets/images/about/filipe-roberto.jpg';
+import { toLocale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
 
-const manifesto = [
-  'Aos 13 anos, troquei a TV da tarde por tutoriais de edição e design no YouTube.',
-  'O sonho era ser youtuber. Virou outra coisa: aprender a dar forma a ideias.',
-];
+const t = useTranslations(toLocale(Astro.currentLocale));
 
-const facts = ['Bahia, Brasil', 'Português e Inglês (C1–C2)', 'Disponível para trabalho remoto'];
+const manifesto = [t('about.manifesto.1'), t('about.manifesto.2')];
+
+const facts = [t('about.fact.location'), t('about.fact.languages'), t('about.fact.remote')];
 
 const toolGroups = [
   { title: 'Design', tools: ['Photoshop', 'Canva', 'CapCut Pro', 'Premiere Pro', 'Figma'] },
@@ -23,7 +24,7 @@ const toolGroups = [
 <section id="about" class="surface-paper section about" aria-labelledby="about-title">
   <div class="container about-content">
     <h2 id="about-title" class="about-label">
-      Sobre
+      {t('about.title')}
     </h2>
 
     <div class="about-manifesto">
@@ -45,21 +46,14 @@ const toolGroups = [
 
     <div class="about-bio">
       <div class="about-bio-text">
-        <p class="about-bio-lead">
-          Hoje sou designer e desenvolvedor. Crio identidades visuais, thumbnails e aberturas
-          animadas para canais e marcas, e também construo os sites onde essas marcas vivem.
-        </p>
-        <p>
-          Curso Direito (UNEB) e Marketing Digital (Estácio), faço pós-graduação em Engenharia de
-          Software e falo inglês em nível avançado. Essa mistura me ajuda a entender o negócio por
-          trás de cada projeto, e não apenas a estética.
-        </p>
+        <p class="about-bio-lead">{t('about.bio.lead')}</p>
+        <p>{t('about.bio.body')}</p>
       </div>
 
       <div class="about-photo">
         <Image
           src={portrait}
-          alt="Filipe Roberto, de óculos de armação redonda e regata preta, sentado ao ar livre diante de palmeiras, olhando para o lado."
+          alt={t('about.photoAlt')}
           widths={[320, 480, portrait.width]}
           sizes="min(80vw, 22rem)"
           loading="lazy"

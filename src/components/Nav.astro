@@ -1,44 +1,75 @@
 ---
-import { withBase } from '../lib/paths';
 import Monogram from './Monogram.astro';
+import { localeInfo, toLocale, type Locale } from '../i18n/config';
+import { localizePath } from '../i18n/routes';
+import { useTranslations, type UiKey } from '../i18n/ui';
+
+interface Props {
+  /**
+   * This page in every language (from BaseLayout). When given, a switcher links to the
+   * versions in the other languages; pages without a translation leave it out.
+   */
+  alternates?: { locale: Locale; href: string }[];
+}
+
+const { alternates = [] } = Astro.props;
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
 
 interface NavLink {
   id: string;
-  label: string;
+  label: UiKey;
 }
 
 const links: NavLink[] = [
-  { id: 'about', label: 'Sobre' },
-  { id: 'services', label: 'Serviços' },
-  { id: 'work', label: 'Trabalhos' },
-  { id: 'contact', label: 'Contato' },
+  { id: 'about', label: 'nav.about' },
+  { id: 'services', label: 'nav.services' },
+  { id: 'work', label: 'nav.work' },
+  { id: 'contact', label: 'nav.contact' },
 ];
+
+// Sections live on the home page of the current language.
+const homeLink = (hash: string): string => localizePath(locale, 'home', hash);
+
+const otherLanguages = alternates.filter((alternate) => alternate.locale !== locale);
 ---
 
 <header class="site-header" transition:name="site-nav">
-  <nav class="nav" aria-label="Principal">
-    <a class="nav-logo" href={withBase('#top')} aria-label="Filipe Roberto, voltar ao início">
+  <nav class="nav" aria-label={t('nav.label')}>
+    <a class="nav-logo" href={homeLink('#top')} aria-label={t('nav.home')}>
       <Monogram decorative />
     </a>
 
     <ul role="list" class="nav-links">
       {links.map((link) => (
         <li>
-          <a class="nav-link" href={withBase(`#${link.id}`)} data-section={link.id}>
-            {link.label}
+          <a class="nav-link" href={homeLink(`#${link.id}`)} data-section={link.id}>
+            {t(link.label)}
           </a>
         </li>
       ))}
     </ul>
 
-    <a class="nav-cta" href={withBase('#contact')}>
-      Vamos conversar
+    <a class="nav-cta" href={homeLink('#contact')}>
+      {t('nav.cta')}
     </a>
+
+    {otherLanguages.map((alternate) => (
+      <a
+        class="nav-lang"
+        href={alternate.href}
+        hreflang={localeInfo[alternate.locale].htmlLang}
+        lang={localeInfo[alternate.locale].htmlLang}
+        aria-label={localeInfo[alternate.locale].name}
+      >
+        {localeInfo[alternate.locale].short}
+      </a>
+    ))}
 
     <button
       type="button"
       class="nav-toggle"
-      aria-label="Menu"
+      aria-label={t('nav.menu')}
       aria-expanded="false"
       aria-controls="mobile-menu"
     >
@@ -49,14 +80,14 @@ const links: NavLink[] = [
       <ul role="list" class="menu-links">
         {links.map((link) => (
           <li>
-            <a class="menu-link" href={withBase(`#${link.id}`)} data-section={link.id}>
-              {link.label}
+            <a class="menu-link" href={homeLink(`#${link.id}`)} data-section={link.id}>
+              {t(link.label)}
             </a>
           </li>
         ))}
       </ul>
-      <a class="menu-cta" href={withBase('#contact')}>
-        Vamos conversar
+      <a class="menu-cta" href={homeLink('#contact')}>
+        {t('nav.cta')}
       </a>
     </div>
   </nav>
@@ -300,6 +331,27 @@ const links: NavLink[] = [
     background-color: var(--color-highlight-hover);
   }
 
+  /* ----------------------------------------------------- Language switcher */
+
+  /* The other language's short name, outlined so it reads as a toggle, not a section. */
+  .nav-lang {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    min-inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding-inline: var(--space-xs);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-wide);
+    border: 1px solid color-mix(in srgb, var(--color-paper) 40%, transparent);
+  }
+
+  .nav-lang:hover {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
   /* ---------------------------------------------------------- Menu button */
 
   .nav-toggle {
@@ -432,6 +484,15 @@ const links: NavLink[] = [
 
     .nav-cta {
       display: none;
+    }
+
+    /* The switcher sits on the right, next to the menu button. */
+    .nav-lang {
+      margin-inline-start: auto;
+    }
+
+    .nav-lang + .nav-toggle {
+      margin-inline-start: 0;
     }
 
     .nav[data-enhanced] .nav-links {

@@ -8,11 +8,18 @@
  * whichever contrasts more (computed at build time).
  */
 import { getImage, Image } from 'astro:assets';
+import { render } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
+import CaseImage from '../components/CaseImage.astro';
 import CaseNext from '../components/CaseNext.astro';
+import Gallery from '../components/Gallery.astro';
+import Palette from '../components/Palette.astro';
+import VideoEmbed from '../components/VideoEmbed.astro';
 import type { Project } from '../lib/projects';
+import { toLocale } from '../i18n/config';
+import { localizePath } from '../i18n/routes';
+import { useTranslations } from '../i18n/ui';
 import { textColorOn } from '../lib/color';
-import { withBase } from '../lib/paths';
 
 interface Props {
   project: Project;
@@ -21,22 +28,32 @@ interface Props {
 }
 
 const { project, next } = Astro.props;
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+
+/*
+ * The case itself: the project's Markdown / MDX body, in the page's language. Images in it
+ * render through CaseImage; the components listed here can be used in any case's MDX
+ * without an import.
+ */
+const { Content } = await render(project.entry);
+const mdxComponents = { img: CaseImage, Palette, Gallery, VideoEmbed };
 const { title, category, client, year, summary, cover, coverAlt, tags, role, accent, links } =
   project.data;
 
 const categoryLabels = { design: 'Design', dev: 'Dev' } as const;
 
 const facts = [
-  { label: 'Cliente', value: client },
-  { label: 'Ano', value: String(year) },
-  { label: 'Papel', value: role },
-  { label: 'Categoria', value: categoryLabels[category] },
+  { label: t('case.fact.client'), value: client },
+  { label: t('case.fact.year'), value: String(year) },
+  { label: t('case.fact.role'), value: role },
+  { label: t('case.fact.category'), value: categoryLabels[category] },
 ].filter((fact): fact is { label: string; value: string } => Boolean(fact.value));
 
 const actions = [
-  { label: 'Ver ao vivo', href: links?.live },
-  { label: 'Ver código', href: links?.repo },
-  { label: 'Assistir', href: links?.video },
+  { label: t('case.action.live'), href: links?.live },
+  { label: t('case.action.repo'), href: links?.repo },
+  { label: t('case.action.video'), href: links?.video },
 ].filter((action): action is { label: string; href: string } => Boolean(action.href));
 
 /*
@@ -59,7 +76,7 @@ const site = Astro.site ?? Astro.url;
 const pageUrl = new URL(Astro.url.pathname, site).href;
 ---
 
-<BaseLayout title={title} description={summary}>
+<BaseLayout title={title} description={summary} route="projects" routeRest={`${project.id}/`}>
   <Fragment slot="head">
     <style is:inline set:html={`html:root { ${accentVars} }`} />
     <meta property="og:type" content="article" />
@@ -80,8 +97,8 @@ const pageUrl = new URL(Astro.url.pathname, site).href;
   <main class="case">
     <header class="surface-ink case-header">
       <div class="container case-header-inner">
-        <a class="case-back" href={withBase('#work')}>
-          <span aria-hidden="true">←</span> Voltar aos trabalhos
+        <a class="case-back" href={localizePath(locale, 'home', '#work')}>
+          <span aria-hidden="true">←</span> {t('case.back')}
         </a>
 
         <h1 class="case-title">{title}</h1>
@@ -135,7 +152,7 @@ const pageUrl = new URL(Astro.url.pathname, site).href;
     <div class="surface-paper case-main">
       <div class="container">
         <div class="case-body">
-          <slot />
+          <Content components={mdxComponents} />
         </div>
       </div>
     </div>
