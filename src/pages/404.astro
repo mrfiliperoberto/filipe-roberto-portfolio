@@ -1,0 +1,109 @@
+---
+/*
+ * Not found page. GitHub Pages serves this one file (404.html) for every missing address
+ * of the site, Portuguese or English, so it speaks both: Portuguese first, then English,
+ * each with its way back home. Kept out of search results and of the sitemap.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localizePath } from '../i18n/routes';
+import { useTranslations } from '../i18n/ui';
+
+const pt = useTranslations('pt');
+const en = useTranslations('en');
+---
+
+<BaseLayout title={`404 · ${pt('notFound.title')}`} description={pt('notFound.text')} noindex>
+  <main id="main" class="surface-ink not-found" tabindex="-1">
+    <div class="container not-found-inner">
+      <p class="not-found-code" aria-hidden="true">
+        <mark>404</mark>
+      </p>
+
+      <section class="not-found-block" aria-labelledby="not-found-pt">
+        <h1 id="not-found-pt" class="not-found-title">
+          {pt('notFound.title')}
+        </h1>
+        <p class="not-found-text">{pt('notFound.text')}</p>
+        <div class="not-found-actions">
+          <a class="button button-primary" href={localizePath('pt', 'home')}>
+            {pt('notFound.home')}
+          </a>
+          <a class="button button-secondary" href={localizePath('pt', 'home', '#work')}>
+            {pt('notFound.work')}
+          </a>
+        </div>
+      </section>
+
+      <section class="not-found-block not-found-en" lang="en" aria-labelledby="not-found-en">
+        <h2 id="not-found-en" class="not-found-title">
+          {en('notFound.title')}
+        </h2>
+        <p class="not-found-text">{en('notFound.text')}</p>
+        <div class="not-found-actions">
+          <a class="button button-secondary" href={localizePath('en', 'home')}>
+            {en('notFound.home')}
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .not-found {
+    min-block-size: 100dvh;
+    /* Clears the fixed nav at the top. */
+    padding-block: calc(var(--space-section) + var(--space-l)) var(--space-section);
+  }
+
+  .not-found-inner {
+    display: grid;
+    gap: var(--space-xl);
+    justify-items: start;
+  }
+
+  .not-found-code {
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    line-height: var(--leading-tight);
+  }
+
+  .not-found-code mark {
+    padding-inline: 0.08em;
+  }
+
+  .not-found-block {
+    display: grid;
+    gap: var(--space-s);
+    max-inline-size: var(--measure);
+  }
+
+  .not-found-title {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: var(--leading-tight);
+  }
+
+  .not-found-text {
+    font-family: var(--font-mono);
+    font-size: var(--text-md);
+    color: var(--color-text-muted);
+  }
+
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-block-start: var(--space-xs);
+  }
+
+  /* English below, set apart by a thin rule. */
+  .not-found-en {
+    padding-block-start: var(--space-xl);
+    border-block-start: 1px solid color-mix(in srgb, var(--color-paper) 15%, transparent);
+  }
+
+  .not-found-en .not-found-title {
+    font-size: var(--text-xl);
+  }
+</style>

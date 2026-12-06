@@ -2,8 +2,11 @@
 /*
  * Category filter markup and styles: a group of toggle buttons (the first one pressed) and a
  * live region for the result. It does nothing on its own: hand both to `setupFilter()` from
- * src/lib/filter.ts. The group ships hidden and the script shows it, so without JavaScript
+ * src/lib/filter.ts. Without JavaScript the group is hidden (see the <noscript> below) and
  * every item is simply listed. Works on paper and ink surfaces.
+ *
+ * The group is in the page from the first paint, so the list below never moves when the
+ * script starts (it used to ship hidden and be shown by the script, shifting the list down).
  *
  *   <Filter label="Filtrar por categoria" options={[{ value: 'all', label: 'Todos' }, …]} />
  */
@@ -18,7 +21,7 @@ interface Props {
 const { label, options } = Astro.props;
 ---
 
-<div class="filter" role="group" aria-label={label} data-filter-group hidden>
+<div class="filter" role="group" aria-label={label} data-filter-group>
   {options.map(({ value, label: optionLabel }, i) => (
     <button
       type="button"
@@ -32,9 +35,17 @@ const { label, options } = Astro.props;
 </div>
 {/* Announces the result of each filter change to screen readers. */}
 <p class="visually-hidden" aria-live="polite" data-filter-status></p>
+{/* Buttons that cannot work without JavaScript are left out. */}
+<noscript>
+  <style is:inline>
+    [data-filter-group] {
+      display: none !important;
+    }
+  </style>
+</noscript>
 
 <style>
-  .filter:not([hidden]) {
+  .filter {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2xs);

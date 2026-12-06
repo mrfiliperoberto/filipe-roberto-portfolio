@@ -47,6 +47,8 @@ const sizes =
 <BaseLayout title={t('gallery.title')} description={t('gallery.description')} route="gallery">
   {/* The script builds the filter's announcements from these templates. */}
   <main
+    id="main"
+    tabindex="-1"
     class="surface-ink gallery-page"
     data-count-one={t('gallery.count.one')}
     data-count-other={t('gallery.count.other')}
@@ -63,8 +65,10 @@ const sizes =
       </header>
 
       <ul class="pieces" role="list" data-pieces>
-        {pieces.map((piece) => {
+        {pieces.map((piece, index) => {
           const { id, data, large } = piece;
+          // The first piece is the largest thing on screen at load: fetch it right away.
+          const first = index === 0;
           return (
             <li class="piece" data-category={data.category}>
               <figure class="piece-figure">
@@ -82,7 +86,8 @@ const sizes =
                     alt={data.alt}
                     widths={[360, 540, 720, 1080]}
                     sizes={sizes}
-                    loading="lazy"
+                    loading={first ? 'eager' : 'lazy'}
+                    fetchpriority={first ? 'high' : undefined}
                   />
                 </a>
                 {data.aiAssisted && <AiBadge class="piece-badge" />}

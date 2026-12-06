@@ -20,6 +20,7 @@ import { toLocale } from '../i18n/config';
 import { localizePath } from '../i18n/routes';
 import { useTranslations } from '../i18n/ui';
 import { textColorOn } from '../lib/color';
+import { projectStructuredData } from '../lib/structured-data';
 
 interface Props {
   project: Project;
@@ -69,32 +70,32 @@ const accentVars = [
   `--color-highlight-hover: color-mix(in srgb, ${accent} 65%, var(--color-${onAccent === 'ink' ? 'paper' : 'ink'}));`,
 ].join(' ');
 
-// Link previews: the cover as a 1200px JPEG (SVG covers are not accepted by most previews).
-const ogImage =
-  cover.format === 'svg' ? undefined : await getImage({ src: cover, width: 1200, format: 'jpg' });
-const site = Astro.site ?? Astro.url;
-const pageUrl = new URL(Astro.url.pathname, site).href;
+// Structured data: the project as a creative work, with the cover as its image (not SVG).
+const structuredImage =
+  cover.format === 'svg'
+    ? undefined
+    : await getImage({ src: cover, width: 1200, format: 'jpg', layout: 'none' });
+const structuredData = projectStructuredData(
+  project,
+  locale,
+  structuredImage && new URL(structuredImage.src, Astro.site).href,
+);
 ---
 
-<BaseLayout title={title} description={summary} route="projects" routeRest={`${project.id}/`}>
-  <Fragment slot="head">
-    <style is:inline set:html={`html:root { ${accentVars} }`} />
-    <meta property="og:type" content="article" />
-    <meta property="og:title" content={`${title} — Filipe Roberto`} />
-    <meta property="og:description" content={summary} />
-    <meta property="og:url" content={pageUrl} />
-    {ogImage && (
-      <>
-        <meta property="og:image" content={new URL(ogImage.src, site).href} />
-        <meta property="og:image:width" content={String(ogImage.attributes.width)} />
-        <meta property="og:image:height" content={String(ogImage.attributes.height)} />
-        <meta property="og:image:alt" content={coverAlt} />
-        <meta name="twitter:card" content="summary_large_image" />
-      </>
-    )}
-  </Fragment>
+{/* Link previews use the cover (BaseLayout falls back to the share image for SVG covers). */}
+<BaseLayout
+  title={title}
+  description={summary}
+  route="projects"
+  routeRest={`${project.id}/`}
+  image={cover}
+  imageAlt={coverAlt}
+  type="article"
+  structuredData={structuredData}
+>
+  <style slot="head" is:inline set:html={`html:root { ${accentVars} }`} />
 
-  <main class="case">
+  <main id="main" class="case" tabindex="-1">
     <header class="surface-ink case-header">
       <div class="container case-header-inner">
         <a class="case-back" href={localizePath(locale, 'home', '#work')}>

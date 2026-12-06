@@ -103,6 +103,18 @@ const cards: Card[] = [
   },
 ];
 
+/*
+ * Rendered width per breakpoint, for `sizes`: the spot's width, or the largest a clamp() can
+ * reach. Phones get a 160px or 240px file instead of the 360px one desktops need.
+ */
+const maxWidth = (w: string): string => /^clamp\(.*,\s*([^,]+)\)$/.exec(w)?.[1] ?? w;
+const sizesFor = (card: Card): string =>
+  [
+    `(min-width: 64rem) ${maxWidth(card.lg.w)}`,
+    `(min-width: 48rem) ${maxWidth(card.md.w)}`,
+    maxWidth((card.sm ?? card.md).w),
+  ].join(', ');
+
 const vars = (prefix: string, spot?: Spot) =>
   spot
     ? {
@@ -124,13 +136,12 @@ const vars = (prefix: string, spot?: Spot) =>
     >
       <div class="hero-card-motion">
         <div class="hero-card-frame">
-          {/* One 360px file is already sharp for these small cards: opt out of the responsive default. */}
           <Picture
             src={card.src}
             alt={t(card.alt)}
             formats={['avif', 'webp']}
-            width={360}
-            layout="none"
+            widths={[160, 240, 360]}
+            sizes={sizesFor(card)}
             loading={card.sm ? 'eager' : 'lazy'}
             decoding="async"
           />

@@ -1,0 +1,42 @@
+---
+/*
+ * "Skip to content": the first stop of the Tab key on every page, hidden until it gets
+ * focus. It jumps past the navigation to the page's <main id="main">, which takes focus
+ * (tabindex="-1"), so the next Tab continues from the content.
+ */
+import { toLocale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
+
+const t = useTranslations(toLocale(Astro.currentLocale));
+---
+
+<a class="skip-link" href="#main">
+  {t('a11y.skip')}
+</a>
+
+<style>
+  .skip-link {
+    position: fixed;
+    inset-block-start: var(--space-s);
+    inset-inline-start: var(--space-s);
+    z-index: calc(var(--z-overlay) + 1); /* above the nav, the mobile menu and the intro */
+    padding: var(--space-xs) var(--space-m);
+    font-weight: var(--weight-bold);
+    color: var(--color-on-highlight);
+    text-decoration: none;
+    background-color: var(--color-highlight);
+    border-radius: var(--radius-pill);
+    translate: 0 calc(-100% - var(--space-s) - 1rem); /* out of view until focused */
+  }
+
+  .skip-link:focus-visible,
+  .skip-link:focus {
+    translate: 0 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .skip-link {
+      transition: translate var(--duration-fast) var(--ease-standard);
+    }
+  }
+</style>

@@ -10,7 +10,16 @@ import type { Locale } from './config';
 const pt = {
   'site.description':
     'Portfólio de Filipe Roberto: identidade visual, motion design, edição de vídeo e desenvolvimento web.',
+  'site.shareAlt':
+    'Filipe Roberto: “Do traço ao código”. Identidade visual, motion e sites, com três trabalhos ao lado.',
+  'site.jobTitle': 'Designer e desenvolvedor web',
   'a11y.newTab': ' (abre em nova aba)',
+  'a11y.skip': 'Pular para o conteúdo',
+
+  'notFound.title': 'Página não encontrada',
+  'notFound.text': 'O endereço pode ter mudado ou não existir mais.',
+  'notFound.home': 'Voltar ao início',
+  'notFound.work': 'Ver trabalhos',
 
   'nav.label': 'Principal',
   'nav.home': 'Filipe Roberto, voltar ao início',
@@ -135,7 +144,16 @@ const pt = {
 const en = {
   'site.description':
     'Portfolio of Filipe Roberto: visual identity, motion design, video editing and web development.',
+  'site.shareAlt':
+    'Filipe Roberto: “From sketch to code”. Visual identity, motion and websites, with three works on the side.',
+  'site.jobTitle': 'Designer and web developer',
   'a11y.newTab': ' (opens in a new tab)',
+  'a11y.skip': 'Skip to content',
+
+  'notFound.title': 'Page not found',
+  'notFound.text': 'The address may have changed or no longer exist.',
+  'notFound.home': 'Back to home',
+  'notFound.work': 'See my work',
 
   'nav.label': 'Main',
   'nav.home': 'Filipe Roberto, back to the top',

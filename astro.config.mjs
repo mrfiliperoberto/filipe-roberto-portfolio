@@ -2,12 +2,38 @@
 import { defineConfig } from 'astro/config';
 
 import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
+
+import { defaultLocale, localeInfo, locales } from './src/i18n/config.ts';
+import { matchRoute, routePath } from './src/i18n/route-table.ts';
+
+const site = 'https://mrfiliperoberto.github.io';
+const base = '/filipe-roberto-portfolio';
+
+/*
+ * Sitemap entry of a page: its URL plus the same page in every language (and x-default,
+ * the Portuguese one), so search engines know /galeria/ and /en/gallery/ are one page.
+ * Paths are translated, so the pairs come from the route table, not from the URL alone.
+ */
+function withLanguageVersions(item) {
+  const path = new URL(item.url).pathname.slice(base.length + 1);
+  const match = matchRoute(path);
+  if (!match) return item;
+  const urlIn = (locale) => `${site}${base}/${routePath(locale, match.route, match.rest)}`;
+  return {
+    ...item,
+    links: [
+      ...locales.map((locale) => ({ lang: localeInfo[locale].htmlLang, url: urlIn(locale) })),
+      { lang: 'x-default', url: urlIn(defaultLocale) },
+    ],
+  };
+}
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://mrfiliperoberto.github.io',
-  base: '/filipe-roberto-portfolio',
-  integrations: [mdx()],
+  site,
+  base,
+  integrations: [mdx(), sitemap({ serialize: withLanguageVersions })],
   /*
    * Portuguese at the root (unchanged URLs), English under /en/.
    * Page names are translated per language in src/i18n/routes.ts.
