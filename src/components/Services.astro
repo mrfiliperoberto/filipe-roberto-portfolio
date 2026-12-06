@@ -123,7 +123,8 @@ const dip = (i: number): number => {
     const wire = line.querySelector<SVGSVGElement>('.clothesline-wire');
     const swings = [...line.querySelectorAll<HTMLElement>('.service-swing')];
 
-    const context = gsap.context(() => {
+    // The callback runs right away, before `context` is assigned: use its own argument instead.
+    const context = gsap.context((self) => {
       /*
        * Starting state, set only now that GSAP is here: if it never loads, everything simply
        * stays in place. The wire is drawn by uncovering it from left to right (a dash
@@ -185,7 +186,7 @@ const dip = (i: number): number => {
         let push = 1;
         let swingTimeline: ReturnType<typeof gsap.timeline> | undefined;
         // Registered with the context, so swings started later are undone with the rest.
-        const kick = context.add(`kick${i}`, () => {
+        const kick = self.add(`kick${i}`, () => {
           if (entrance.progress() < 1) return;
           const idle = idles[i];
           idle?.pause();
