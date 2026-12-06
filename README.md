@@ -39,7 +39,7 @@ src/
 ├── components/         Reusable Astro components
 ├── content/projects/   Project entries (content collections)
 ├── content/gallery.yaml  Gallery pieces (one file for the whole collection)
-├── data/               Typed data for page sections (e.g. services)
+├── data/               Typed data for page sections (e.g. services, contact)
 ├── layouts/            Page layouts
 ├── lib/                Shared helpers (e.g. withBase for internal URLs)
 ├── pages/              Routes: each file becomes a page
@@ -339,6 +339,24 @@ Pieces made with the help of AI are flagged honestly with `aiAssisted: true`. [`
 - Clicking a card opens the lightbox with the piece's details.
 - With `prefers-reduced-motion` or without JavaScript the cards sit side by side, static.
 
+## Contact
+
+The contact channels (e-mail, WhatsApp and GitHub) live in [`src/data/contact.ts`](src/data/contact.ts), a typed list (label, button text, displayed value, link). The contact section and the footer both read it, so a channel is added, removed or changed there only. Every channel is a direct link: there is no form, so no message goes through a third-party service.
+
+### Contact section
+
+[`Contact.astro`](src/components/Contact.astro) closes the home page (`#contact`) on a paper surface: the title "Vamos conversar" with "conversar" highlighted, a short lead and one button per channel. The first channel (e-mail) is the primary button; on phones the buttons stack at full width.
+
+- The WhatsApp button opens a chat with a message already typed, and external links open in a new tab, announced to screen readers.
+- Below the buttons the e-mail address is written out, with a "Copiar" button (Clipboard API) for visitors without an e-mail app. "Copiado!" shows on it for a moment and is announced to screen readers. Without JavaScript or the Clipboard API the button stays hidden and the address can still be selected.
+
+### Footer
+
+[`Footer.astro`](src/components/Footer.astro) ends every page (it is part of [`BaseLayout.astro`](src/layouts/BaseLayout.astro)) on an ink surface: the monogram and name, the contact channels as links, the copyright with the build year, and "Voltar ao topo".
+
+- "Voltar ao topo" links to `#top`, the `<body>`'s id: it scrolls back to the top on any page, and the next Tab starts again from the navigation.
+- A thin rule on top keeps it apart from pages that end on ink, such as the gallery.
+
 ## Roadmap
 
 - [x] GitHub Pages deploy
@@ -350,7 +368,7 @@ Pieces made with the help of AI are flagged honestly with `aiAssisted: true`. [`
 - [x] Projects
 - [x] Case study pages
 - [x] Gallery
-- [ ] Contact
+- [x] Contact
 - [ ] English version
 - [ ] Performance, SEO & accessibility
 
